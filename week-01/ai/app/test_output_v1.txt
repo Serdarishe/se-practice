@@ -1,0 +1,24 @@
+$ py marks_stats.py "85, 23, 45, 90, 92"
+Students : 5
+Average  : 67.00
+Highest  : 92
+Lowest   : 23
+Pass rate: 60.0% (3/5 scored >= 50)
+(exit code 0)
+
+$ py marks_stats.py "88, 47, -5, 101, abc, 73, 50, , 100"
+Error: mark -5 is out of range (0-100)
+(exit code 1)
+
+$ py marks_stats.py "10, 20, 30"
+Students : 3
+Average  : 20.00
+Highest  : 30
+Lowest   : 10
+Pass rate: 0.0% (0/3 scored >= 50)
+(exit code 0)
+
+$ py marks_stats.py "abc, , xyz"
+Error: 'abc' is not a number
+(exit code 1)
+
