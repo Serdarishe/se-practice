@@ -228,22 +228,22 @@ Run commands: `npm test` and `npm run dev`.
 
 | | |
 | --- | --- |
-| Builder | |
-| Plan (must be a free one: say so) | |
-| Built-in AI used (`no`, or `yes` and for what) | |
-| Export (what is in `lowcode/`) | |
+| Builder | Google Sheets (web), file "Smart Campus A-101" with sheets Check and Bookings |
+| Plan (must be a free one: say so) | free personal Google account (no Workspace, no paid plan) |
+| Built-in AI used (`no`, or `yes` and for what) | no - Gemini in Sheets was not used. The formulas were written by Claude (my Task 3 assistant) as an .xlsx, I imported it and ran every test myself (see AI_USAGE.md) |
+| Export (what is in `lowcode/`) | `Smart_Campus_A-101.xlsx` - Файл → Скачать → Microsoft Excel, after all tests; it has both sheets, the drop-down and all three formulas |
 
 ### 5.2 The configuration
 
 | | |
 | --- | --- |
-| Start-time control | |
-| Duration control | |
-| Room-status control | |
-| Current-time control | |
-| Bookings data (where B1 and B2 live) | |
-| Availability workflow (the rules, in order) | |
-| Expressions or scripts (paste each one) | |
+| Start-time control | cell Check!B3, time format hh:mm (yellow input cell) |
+| Duration control | cell Check!B4, a number in minutes (yellow input cell) |
+| Room-status control | cell Check!B5, data-validation drop-down with yes / no only |
+| Current-time control | cell Check!B2, typed 09:00 (not the real clock, same as the code build) |
+| Bookings data (where B1 and B2 live) | separate sheet Bookings: A2:C3 = B1 10:00 11:00, B2 14:00 15:00. Formulas only read it, nothing writes rows there |
+| Availability workflow (the rules, in order) | one nested IF in B7, in the contract order: 1 invalid_time (not a number, not whole, <= 0, end after 24:00) → 2 past_time (start <= now) → 3 too_long (> 120) → 4 room_blocked (B5 = yes) → 5 overlap (SUMPRODUCT of start < end_i and end > start_i over B1, B2) → 6 available; IFERROR turns any error (text in a time cell) into invalid_time. B8 and B9 read B7 |
+| Expressions or scripts (paste each one) | B7 (reasonCode): `=IFERROR(IF(NOT(ISNUMBER(B4)),"invalid_time",IF(OR(B4<>INT(B4),B4<=0,ROUND(B3*1440,0)+B4>1440),"invalid_time",IF(ROUND(B3*1440,0)<=ROUND(B2*1440,0),"past_time",IF(B4>120,"too_long",IF(B5="yes","room_blocked",IF(SUMPRODUCT((ROUND(B3*1440,0)<ROUND(Bookings!C2:C3*1440,0))*(ROUND(B3*1440,0)+B4>ROUND(Bookings!B2:B3*1440,0)))>0,"overlap","available")))))),"invalid_time")` · B8 (isAvailable): `=B7="available"` · B9 (message): `=IF(B7="available","Room A-101 is available "&TEXT(B3,"hh:mm")&"-"&TEXT(B3+B4/1440,"hh:mm")&".",IF(B7="overlap","Overlaps the booking "&IF(AND(ROUND(B3*1440,0)<ROUND(Bookings!C2*1440,0),ROUND(B3*1440,0)+B4>ROUND(Bookings!B2*1440,0)),TEXT(Bookings!B2,"hh:mm")&"-"&TEXT(Bookings!C2,"hh:mm"),TEXT(Bookings!B3,"hh:mm")&"-"&TEXT(Bookings!C3,"hh:mm"))&".",IF(B7="room_blocked","Room A-101 is blocked.",IF(B7="too_long","A booking can last at most 120 minutes.",IF(B7="past_time","Choose a start time later than now ("&TEXT(B2,"hh:mm")&").","Enter a duration from 1 to 120 minutes.")))))` · no Apps Script |
 
 ### 5.3 What the builder cannot implement
 
@@ -252,11 +252,16 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | Requirement | What I did instead |
 | --- | --- |
-| | |
+| a page with a form and a "Check availability" button | Sheets has no button without Apps Script; the formulas recalculate when a cell changes, so the yellow cells are the form. I did not add a Google Form because it writes every answer as a new row, which would break T8 |
+| understandable feedback next to the wrong field (SC6) | a cell cannot show a message under one input; the message is in B9 for all inputs. B4 also has no number-only validation, so any text can be typed, the formula turns it into `invalid_time` |
+| usable at phone width | a spreadsheet is a grid, not a page that stacks; I did not test it on a phone, only on desktop |
+| protect the rules from editing | no protected ranges are set: anyone with edit rights can type over a formula. In testing I typed `abc` into A1 by mistake and had to fix it by hand |
 
 ### 5.4 Incomplete, mocked or simulated
 
 <!-- Name every part of the low-code build that is not real. "None" only if true. Write below this line -->
+
+Nothing in the T1-T8 results is mocked: every verdict is from the real sheet in Google Sheets. Not real: "now" is a typed 09:00, not the clock (the same in the code build), and there is no real booking - nothing is saved, the sheet only answers.
 
 ---
 
@@ -267,14 +272,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 11:30, 60 min | Available · `available` | Available · `available` · "Room A-101 is available 11:30-12:30." | PASS | | |
-| T2 | 10:30, 60 min | Unavailable · `overlap` | Unavailable · `overlap` · "Overlaps the booking 10:00-11:00." | PASS | | |
-| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | Unavailable · `room_blocked` · "Room A-101 is blocked." | PASS | | |
-| T4 | 11:30, 0 min | validation error · `invalid_time` | Unavailable · `invalid_time` · "Enter a duration from 1 to 120 minutes." | PASS | | |
-| T5 | 11:30, 121 min | validation error · `too_long` | Unavailable · `too_long` · "A booking can last at most 120 minutes." | PASS | | |
-| T6 | 08:00, 30 min | validation error · `past_time` | Unavailable · `past_time` · "Choose a start time later than now (09:00)." | PASS | | |
-| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | Available · `available` · "Room A-101 is available 13:00-14:00." | PASS | | |
-| T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | list before and after T1-T7 on the page: B1 10:00-11:00, B2 14:00-15:00 · `unchanged` (test T8 also passed) | PASS | | |
+| T1 | 11:30, 60 min | Available · `available` | Available · `available` · "Room A-101 is available 11:30-12:30." | PASS | B7 `available`, B8 TRUE, B9 "Room A-101 is available 11:30-12:30." (lowcode-T1.png) | PASS |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | Unavailable · `overlap` · "Overlaps the booking 10:00-11:00." | PASS | B7 `overlap`, B8 FALSE, B9 "Overlaps the booking 10:00-11:00." (lowcode-T2.png) | PASS |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | Unavailable · `room_blocked` · "Room A-101 is blocked." | PASS | B7 `room_blocked`, B8 FALSE | PASS |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | Unavailable · `invalid_time` · "Enter a duration from 1 to 120 minutes." | PASS | B7 `invalid_time`, B8 FALSE | PASS |
+| T5 | 11:30, 121 min | validation error · `too_long` | Unavailable · `too_long` · "A booking can last at most 120 minutes." | PASS | B7 `too_long`, B8 FALSE | PASS |
+| T6 | 08:00, 30 min | validation error · `past_time` | Unavailable · `past_time` · "Choose a start time later than now (09:00)." | PASS | B7 `past_time`, B8 FALSE | PASS |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | Available · `available` · "Room A-101 is available 13:00-14:00." | PASS | B7 `available`, B8 TRUE (13:00-14:00 touches B2) | PASS |
+| T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | list before and after T1-T7 on the page: B1 10:00-11:00, B2 14:00-15:00 · `unchanged` (test T8 also passed) | PASS | sheet Bookings after T1-T7: still only B1 10:00-11:00, B2 14:00-15:00 · `unchanged` (lowcode-sharing-T8.png) | PASS |
 
 ---
 
@@ -286,25 +291,25 @@ Whole minutes, timed as you went.
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | 1 | |
-| Implementation | 3 | |
-| Debugging | 0 | |
-| Testing | 1 | |
+| Setup | 1 | 3 |
+| Implementation | 3 | 2 |
+| Debugging | 0 | 1 |
+| Testing | 1 | 7 |
 
 ### 7.2 Results
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| Acceptance tests passed (`N/8`, as in §6) | | |
-| Unresolved defects (a number) | | |
+| Acceptance tests passed (`N/8`, as in §6) | 8/8 | 8/8 |
+| Unresolved defects (a number) | 1 | 1 |
 
 ### 7.3 Review, export and version control
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| How a change is reviewed | a git diff of every file, then `npx vitest run` (52 tests) and T1-T8 on the page; the PR on GitHub | |
-| How it is exported | it is plain files in `app/`, any computer with Node runs `npm install` + `npm run dev` | |
-| How it is version-controlled | git: baseline d238ea0, contract 3bc190a, build 8f0b98e on branch week-12 | |
+| How a change is reviewed | a git diff of every file, then `npx vitest run` (52 tests) and T1-T8 on the page; the PR on GitHub | no diff: I can only open Файл → История версий and see which cells changed, then type T1-T8 again by hand |
+| How it is exported | it is plain files in `app/`, any computer with Node runs `npm install` + `npm run dev` | Файл → Скачать → .xlsx (in `lowcode/`); the export changed my formulas a bit (Google wrote `ROUND(x,0)` instead of `ROUND(x)`) |
+| How it is version-controlled | git: baseline d238ea0, contract 3bc190a, build 8f0b98e on branch week-12 | only Google's version history inside my account; the .xlsx in git is a binary file, git cannot show what changed in a formula |
 
 ### 7.4 Measured or impression
 
@@ -312,8 +317,11 @@ Whole minutes, timed as you went.
 
 | Statement | Kind |
 | --- | --- |
-| | |
-| | |
+| Both builds passed 8/8 of T1-T8 (§6) | measured |
+| Setup took 1 min for the code build and 3 min for the sheet; testing took 1 min (scripted, Playwright + Vitest) against 7 min (by hand, cell by cell) | measured |
+| The 3 bad inputs (`abc`, `-5`, `<img ...>`) gave `invalid_time` in both builds | measured |
+| Changing one cell and seeing B7 at once felt quicker to understand than the page | impression |
+| The one long nested IF in B7 is harder to read and to change safely than `availability.js` with its tests | impression |
 
 ---
 
@@ -323,14 +331,14 @@ Whole minutes, timed as you went.
 
 | Area | What I inspected or tried | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- | --- |
-| Input validation and output handling | typed `abc`, `-5` and `<img src=x onerror=alert(1)>` as the duration on my own page; read main.js for innerHTML | ok | | code: all three give `invalid_time` "Enter a duration from 1 to 120 minutes.", no alert box; main.js uses only `textContent` |
-| Permissions and public sharing | who can open the code build | ok | | code: runs only on localhost with `npm run dev`, no deploy, no login, nothing public; the repo is my own |
-| Secrets | looked for keys and .env in app/ | ok | | code: no API keys, no .env, the checker A2 finds no secret literal; no network calls at all |
-| Connector access | does the build connect to any service or database | n/a | | code: n/a, no connector, the bookings are a constant in `availability.js` |
-| Dependency and platform updates (SCA) | `npm audit` in week-12/app | issue | | code: "3 vulnerabilities (1 moderate, 2 critical)" in vitest 3.2.7 (`@vitest/mocker`, `tinypool`); dev-only, fix is `npm audit fix --force` = vitest 5 (breaking), not done yet |
-| Safe manual runtime checks (DAST) | ran T1-T8 and the bad inputs on my own localhost page at 1280px and 375px | ok | | code: every case gave the expected code, page width 375 at phone size, no errors |
+| Input validation and output handling | typed `abc`, `-5` and `<img src=x onerror=alert(1)>` as the duration on my own page and in B4 of my sheet; read main.js for innerHTML | ok | ok | code: all three give `invalid_time` "Enter a duration from 1 to 120 minutes.", no alert box; main.js uses only `textContent`; low-code: `abc`, `-5` and `<img src=x onerror=alert(1)>` in B4 all gave `invalid_time`, "Enter a duration from 1 to 120 minutes."; Sheets shows the text as plain text, nothing runs (lowcode-hostile-input.png) |
+| Permissions and public sharing | who can open the code build; the sheet's Настройки доступа window | ok | ok | code: runs only on localhost with `npm run dev`, no deploy, no login, nothing public; the repo is my own; low-code: Настройки доступа shows "Доступ ограничен", only me (owner), no "anyone with the link" (lowcode-sharing-T8.png) |
+| Secrets | looked for keys and .env in app/; cells, Расширения → Apps Script and add-ons in the sheet | ok | ok | code: no API keys, no .env, the checker A2 finds no secret literal; no network calls at all; low-code: no keys in any cell, no Apps Script, no add-ons |
+| Connector access | does either build connect to any service or database | n/a | n/a | code: n/a, no connector, the bookings are a constant in `availability.js`; low-code: n/a, no IMPORTRANGE, no Forms, no external data; Bookings is a sheet in the same file |
+| Dependency and platform updates (SCA) | `npm audit` in week-12/app; who patches Google Sheets | issue | n/a | code: "3 vulnerabilities (1 moderate, 2 critical)" in vitest 3.2.7 (`@vitest/mocker`, `tinypool`); dev-only, fix is `npm audit fix --force` = vitest 5 (breaking), not done yet; low-code: n/a, nothing to audit on my side; Google patches Sheets and I cannot see or choose the version |
+| Safe manual runtime checks (DAST) | ran T1-T8 and the bad inputs on my own localhost page at 1280px and 375px and on my own sheet | ok | ok | code: every case gave the expected code, page width 375 at phone size, no errors; low-code: ran T1-T8 and the 3 bad inputs on my own sheet in my own account, all as expected |
 
-**Only my own builds and my own account were tested:** yes / no
+**Only my own builds and my own account were tested:** yes
 
 ---
 
@@ -343,12 +351,12 @@ implementation + debugging from §7.1, in minutes.
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Functional tests | | | |
-| Build and repair time | | | |
-| Customization | | | |
-| Security controls | | | |
-| Versioning / portability | | | |
-| Ongoing cost | | | |
+| Functional tests | 8/8 | 8/8 | §6: every T1-T8 verdict PASS on both sides, the same expected codes |
+| Build and repair time | 3 min | 3 min | §7.1 implementation + debugging: code 3 + 0, low-code 2 + 1 |
+| Customization | any rule, message, layout and test; three files I can point at | only cells and formulas: no button, no message next to a field, no phone layout (§5.3) | `src/availability.js` vs the one nested IF in Check!B7 |
+| Security controls | `textContent` only, local only, but `npm audit`: 3 vulnerabilities (1 moderate, 2 critical) in vitest | sharing restricted to me, no deps to patch, but no protected ranges: a formula can be typed over | §8 rows 1, 2, 5; lowcode-sharing-T8.png |
+| Versioning / portability | git, 4 commits on week-12, readable diffs; runs anywhere with Node | Google version history only; .xlsx export is binary and the export rewrote `ROUND(x)` to `ROUND(x,0)` | §7.3; `lowcode/Smart_Campus_A-101.xlsx` |
+| Ongoing cost | free (Vite, Vitest open source) + my time to update vitest 3 → 5 | free Google account; Google does the updates | §5.1 plan, §8 SCA row |
 
 ### 9.2 The comparison prompt and the answer
 
