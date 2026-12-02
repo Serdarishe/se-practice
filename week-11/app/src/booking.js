@@ -16,7 +16,23 @@ export function checkBooking({ start, end, now, blocked, bookings }) {
   return { ok: true };
 }
 
+// availabilityReason - the same decision as one of six fixed codes (Week 11 contract).
+// It only renames the rule that checkBooking reports, so the order AC1-AC4 stays in one place.
+// returns 'invalid_time' | 'past_time' | 'too_long' | 'room_blocked' | 'overlap' | 'available'
+const REASON_BY_RULE = {
+  interval: 'invalid_time', // AC1: start >= end or outside the day
+  past: 'past_time',        // AC1: start is not after now
+  duration: 'too_long',     // AC2: longer than 120 minutes
+  blocked: 'room_blocked',  // AC3
+  overlap: 'overlap',       // AC4
+};
+
+export function availabilityReason(request) {
+  const check = checkBooking(request);
+  return check.ok ? 'available' : REASON_BY_RULE[check.rule];
+}
+
 // canBook - unchanged contract: true (Available) or false (Unavailable).
 export function canBook(input) {
-  return checkBooking(input).ok;
+  return availabilityReason(input) === 'available';
 }

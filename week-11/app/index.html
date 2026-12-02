@@ -22,6 +22,18 @@
   .reason { font-size: .95rem; font-weight: 400; margin-top: 6px; }
   ul { padding-left: 18px; margin: 8px 0 0; }
   .tag { font-size: .8rem; background: #fde7e7; color: #a11c1c; padding: 2px 8px; border-radius: 99px; }
+  /* Explain availability: kept visually apart from the status line (F5). */
+  .explain-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+  .explain-tools button { margin-top: 0; width: auto; flex: 1 1 200px; background: #fff; color: #2f5bea; border: 1px solid #2f5bea; }
+  .explain-tools button:disabled { opacity: .6; cursor: default; }
+  .explain-tools label { margin: 0; font-weight: 400; display: flex; align-items: center; gap: 6px; }
+  .explain-tools input { width: auto; }
+  .explain { margin-top: 16px; border: 1px dashed #9aa6bf; box-shadow: none; background: #f9fafc; }
+  .explain-label { margin: 0 0 8px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #5b6475; }
+  .explain-text { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+  .explain-text:empty { display: none; }
+  .explain-note { margin: 8px 0 0; font-size: .85rem; color: #5b6475; }
+  .explain-note:empty { display: none; }
 </style>
 </head>
 <body>
@@ -43,9 +55,14 @@
       <div><label for="end">End</label><input type="time" id="end" value="12:00"></div>
     </div>
     <button id="check">Check availability</button>
+    <div class="explain-tools">
+      <button id="explainBtn" type="button">Explain availability</button>
+      <label><input type="checkbox" id="simulateFailure"> Simulate API failure</label>
+    </div>
   </div>
 
   <div id="result"></div>
+  <div id="explain" hidden></div>
 </main>
 
 <script type="module" src="/src/main.js"></script>

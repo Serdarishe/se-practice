@@ -1,4 +1,6 @@
-import { checkBooking } from './booking.js';
+import { checkBooking, canBook, availabilityReason } from './booking.js';
+import { explainAvailability, mockAdapter, failingAdapter, DEFAULT_TIMEOUT_MS } from './explain.js';
+import explainPanelHtml from './explain-panel.html?raw';
 
 const rooms = [
   { id: "A101", name: "A101 - Lecture Hall", blocked: false, bookings: [{ start: 600, end: 660 }] },
@@ -43,7 +45,10 @@ function reasonFor(check, start, end, current) {
   }
 }
 
-document.getElementById("check").addEventListener("click", () => {
+// Runs the deterministic check on the form and shows the status line.
+// Returns the decision for the explanation, or null when no decision was made (an empty field).
+function runCheck() {
+  hideExplanation();
   const room = rooms.find(r => r.id === roomSelect.value);
   // AC6: an empty time field gets its own message instead of a misleading AC1 reason.
   const empty = [["now", "current time"], ["start", "start time"], ["end", "end time"]]
@@ -52,18 +57,70 @@ document.getElementById("check").addEventListener("click", () => {
     document.getElementById("result").innerHTML =
       '<div class="result no" role="alert">Please fill in the ' + empty.join(" and the ") + '.' +
       '<div class="reason">No decision was made - a time field is empty.</div></div>';
-    return;
+    return null;
   }
-  const start = toMinutes(document.getElementById("start").value);
-  const end = toMinutes(document.getElementById("end").value);
+  const startText = document.getElementById("start").value;
+  const endText = document.getElementById("end").value;
+  const start = toMinutes(startText);
+  const end = toMinutes(endText);
   const current = toMinutes(document.getElementById("now").value);
-  const check = checkBooking({ start, end, now: current, blocked: room.blocked, bookings: room.bookings });
+  const request = { start, end, now: current, blocked: room.blocked, bookings: room.bookings };
+  const check = checkBooking(request);
   const ok = check.ok;
   const reason = ok ? "No conflicts. Nothing has been saved - this only checks availability."
                     : reasonFor(check, start, end, current);
   document.getElementById("result").innerHTML =
     '<div class="result ' + (ok ? "ok" : "no") + '" role="status">' + (ok ? "Available" : "Unavailable") +
     '<div class="reason">' + reason + "</div></div>";
+  // The decision and its reason both come from booking.js; the explanation can only describe them.
+  return { roomLabel: room.name, start: startText, end: endText,
+           isAvailable: canBook(request), reasonCode: availabilityReason(request) };
+}
+
+document.getElementById("check").addEventListener("click", runCheck);
+
+// ---- Explain availability (optional). The panel markup lives in explain-panel.html.
+const explainBox = document.getElementById("explain");
+explainBox.innerHTML = explainPanelHtml; // our own static template, no user data in it
+const explainBtn = document.getElementById("explainBtn");
+let explainRun = 0; // only the latest click may fill the panel
+
+function hideExplanation() {
+  explainRun++;
+  explainBox.hidden = true;
+  explainBtn.disabled = false;
+  explainBtn.textContent = "Explain availability";
+}
+
+function showExplanation(kind, text, note) {
+  explainBox.querySelectorAll("[data-show]").forEach(el => { el.hidden = el.dataset.show !== kind; });
+  // textContent, never innerHTML: the explanation and the room label are untrusted text.
+  explainBox.querySelector('[data-slot="text"]').textContent = text;
+  explainBox.querySelector('[data-slot="note"]').textContent = note;
+  explainBox.hidden = false;
+}
+
+const FALLBACK_NOTES = {
+  no_adapter: "No explanation service is set up, so a fixed text is shown.",
+  timeout: "The explanation service did not answer in time, so a fixed text is shown.",
+  adapter_error: "The explanation service failed (simulated API failure?), so a fixed text is shown.",
+  invalid_output: "The generated text failed the safety check, so a fixed text is shown.",
+};
+
+explainBtn.addEventListener("click", async () => {
+  const decision = runCheck(); // re-check first, so the explanation always matches the status shown
+  if (!decision) return;
+  const run = explainRun;
+  explainBtn.disabled = true;
+  explainBtn.textContent = "Explaining...";
+  const adapter = document.getElementById("simulateFailure").checked ? failingAdapter : mockAdapter;
+  const result = await explainAvailability(decision, adapter, DEFAULT_TIMEOUT_MS);
+  if (run !== explainRun) return; // the form was checked again meanwhile; drop this old answer
+  explainBtn.disabled = false;
+  explainBtn.textContent = "Explain availability";
+  if (!result.ok) showExplanation("rejected", "", "The request could not be explained: " + result.error);
+  else if (result.source === "adapter") showExplanation("adapter", result.explanation, "");
+  else showExplanation("fallback", result.explanation, FALLBACK_NOTES[result.fallbackReason]);
 });
 
 roomSelect.addEventListener("change", showRoom);
