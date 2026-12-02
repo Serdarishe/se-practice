@@ -1,8 +1,8 @@
 # Week 12 — Lab report
 
-**Name:**
-**Group:**
-**Date:**
+**Name:** Serdar Dundar (24B031016)
+**Group:** CSCI-2208
+**Date:** 2026-12-02
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -13,13 +13,13 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Starting point (`week-11`, `week-10`, `week-08` or `new`) | |
-| Baseline commit — Part 1, step 5 | |
-| Code-based stack (language, framework, test runner) | |
-| Low-code builder | |
-| Assistant (tool) | |
-| Its exact model (with its version, or `not displayed`) | |
-| Where the code build ran (Bolt.new / my computer / Codespace) | |
+| Starting point (`week-11`, `week-10`, `week-08` or `new`) | week-11 |
+| Baseline commit — Part 1, step 5 | d238ea0 (`week-12: baseline frozen`) |
+| Code-based stack (language, framework, test runner) | plain JavaScript (ES modules), Vite 6 for the page, Vitest 3.2.7 for the tests; no framework |
+| Low-code builder | Google Sheets (free Google account): one sheet with input cells, a data-validation drop-down and formulas |
+| Assistant (tool) | Claude Code - a subagent with file access, started from my Claude session |
+| Its exact model (with its version, or `not displayed`) | claude-opus-5-5 |
+| Where the code build ran (Bolt.new / my computer / Codespace) | Claude cloud session (Linux, Node 22), Vite dev server; the same `npm` commands work on my computer |
 
 ---
 
@@ -29,10 +29,10 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Current version (commit hash) | |
-| The availability function (file and name) | |
-| The booking data the page holds now | |
-| The behaviour I expect, in one sentence | |
+| Current version (commit hash) | d238ea0 - the Week 11 project as it was, nothing changed |
+| The availability function (file and name) | `app/src/booking.js`: `checkBooking(input)` (the rules), `availabilityReason(request)` (the six codes) and `canBook(input)` |
+| The booking data the page holds now | three sample rooms in `src/main.js`: A101 with 10:00-11:00; B204 with 09:00-10:00 and 13:00-14:00; C310 blocked, no bookings. No B2 14:00-15:00 yet; the page takes a start and an END, not a duration |
+| The behaviour I expect, in one sentence | For A101, now 09:00, 11:00-12:00 the page says Available, and for 10:30-11:30 it says Unavailable because it overlaps 10:00-11:00 (AC4). |
 
 ### 2.2 The existing checks
 
@@ -40,12 +40,23 @@ The command you ran and its **real** output, before any change. A project with n
 `none:` and why, in the block.
 
 ```text
-(paste here)
+$ npx vitest run   (in week-12/app)
+ RUN  v3.2.7 /home/claude/se-practice/week-12/app
+
+ ✓ src/explain.test.js (11 tests) 111ms
+ ✓ src/booking.test.js (26 tests) 8ms
+
+ Test Files  2 passed (2)
+      Tests  37 passed (37)
+   Start at  15:11:38
+   Duration  566ms (transform 56ms, setup 0ms, collect 68ms, tests 119ms, environment 0ms, prepare 111ms)
 ```
 
 ### 2.3 The baseline screenshot
 
 <!-- What evidence/baseline.png shows. Write below this line -->
+
+The Week 11 page before any change: room A101 - Lecture Hall, current time 09:00, start 11:00 and end 12:00, the green "Available - No conflicts. Nothing has been saved" status, the existing booking 10:00 - 11:00, and the Explain availability button from Week 11.
 
 ---
 
@@ -55,31 +66,33 @@ The command you ran and its **real** output, before any change. A project with n
 
 <!-- One story both builds share: As a ..., I want ..., so that ... -->
 
+As a student, I want to enter a start time and a duration for Room A-101 and see Available or Unavailable with a clear reason, so that I know whether I can request the room before I go there.
+
 ### 3.2 SC1–SC6, for both builds
 
 How each build will **show** the criterion: the field, the message, the rule.
 
 | ID | Criterion (the deck's) | Code-based build | Low-code build |
 | --- | --- | --- | --- |
-| SC1 | Start time must be in the future. | | |
-| SC2 | Duration must be greater than zero and at most 120 minutes. | | |
-| SC3 | Overlapping bookings are unavailable. | | |
-| SC4 | Blocked room is unavailable. | | |
-| SC5 | Display a clear decision without changing existing bookings. | | |
-| SC6 | Invalid input receives understandable feedback. | | |
+| SC1 | Start time must be in the future. | `start` and `now` time inputs; rule 2 `past_time` (start <= now) in `availability.js`; message "Choose a start time later than now." | cells Start and Now; the `reasonCode` formula returns `past_time` when start minutes <= now minutes; message cell shows "Choose a start time later than now." |
+| SC2 | Duration must be greater than zero and at most 120 minutes. | `durationMinutes` number input; `validation.js` rejects a non-whole, empty or <= 0 duration or an end after 24:00 as `invalid_time`; rule 3 `too_long` (> 120) | Duration cell; the formula returns `invalid_time` for a non-number, non-whole, <= 0 or past-24:00 duration and `too_long` for > 120 |
+| SC3 | Overlapping bookings are unavailable. | rule 5 `overlap`: `start < b.end && end > b.start` against B1 and B2; message names the booking, e.g. "Overlaps the booking 10:00-11:00." | Bookings sheet with B1 and B2; `SUMPRODUCT((start < end_i) * (end > start_i)) > 0` gives `overlap` |
+| SC4 | Blocked room is unavailable. | "Room is blocked" checkbox → `roomBlocked`; rule 4 `room_blocked`; message "Room A-101 is blocked." | roomBlocked drop-down yes / no; the formula returns `room_blocked` for yes |
+| SC5 | Display a clear decision without changing existing bookings. | a status line Available / Unavailable, the `reasonCode` and the message shown as three separate lines; the rule only reads `bookings`, the list under the form stays B1 and B2 | output cells isAvailable, reasonCode, message; formulas only read the Bookings sheet, they never write to it |
+| SC6 | Invalid input receives understandable feedback. | every invalid input gets a sentence from the message table, not an error or NaN; text is set with `textContent` | the message cell shows one sentence per code; an empty or text duration gives the `invalid_time` sentence, not an error |
 
 ### 3.3 Inputs and outputs
 
 | Field | Type and allowed values | Code-based control or value | Low-code control or value |
 | --- | --- | --- | --- |
-| `start` | | | |
-| `durationMinutes` | | | |
-| `roomBlocked` | | | |
-| `now` | | | |
-| `bookings` | | | |
-| `isAvailable` | | | |
-| `reasonCode` | | | |
-| `message` | | | |
+| `start` | time HH:MM, the same day | `<input type="time" id="start">` | cell "Start" (time format HH:MM) |
+| `durationMinutes` | a whole number of minutes; 1-120 is valid | `<input type="number" id="duration" step="1">` | cell "Duration (min)" (number) |
+| `roomBlocked` | yes / no | checkbox "Room is blocked" (checked = yes) | cell "Room blocked" with a drop-down yes / no (data validation) |
+| `now` | time HH:MM, 09:00 in the tests | `<input type="time" id="now" value="09:00">` | cell "Now" (time, typed 09:00) |
+| `bookings` | the fixed list B1 10:00-11:00, B2 14:00-15:00; never changed by a check | `BOOKINGS` constant in `src/availability.js`, shown as a list under the form | sheet "Bookings": two rows B1 and B2 (start, end) |
+| `isAvailable` | true / false | status line "Available" (green) / "Unavailable" (red) plus `isAvailable: true/false` | cell "isAvailable" = TRUE / FALSE (formula) |
+| `reasonCode` | one of available, invalid_time, past_time, too_long, room_blocked, overlap | a line `reasonCode: overlap` under the status | cell "reasonCode" (formula) |
+| `message` | one clear sentence for the student | the sentence under the reason code | cell "message" (SWITCH formula on the reason code) |
 
 ---
 
@@ -176,14 +189,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 | | | | | | |
-| T5 | | | | | | |
-| T6 | | | | | | |
-| T7 | | | | | | |
-| T8 | | | | | | |
+| T1 | 11:30, 60 min | Available · `available` | | | | |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
+| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
+| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
+| T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
 
 ---
 
