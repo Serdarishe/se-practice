@@ -66,3 +66,12 @@ Answer all four, in your own words:
 4. What must a human engineer still be responsible for after this experiment?
 
 <!-- Write your reflection below this line -->
+
+**1. Which parts did the AI genuinely speed up?** The AI generated a ready program in about 30 seconds from one short prompt. When an error was found, one clarifying prompt was enough to fix it. This cut the development time a lot.
+
+**2. Where did the AI cost time, or give something that looked right but was not?** In case B (-5, 101, abc) the program should have skipped the invalid values, but instead it stopped with an error. In case D it printed the message 'abc' is not a number instead of a message that there are no marks. The AI also added extra options, additional tests and changed the file marks.txt by itself, although this was not required.
+
+**3. Which artefact would I put my name on, and why?** I would choose the manual version (Part 1). It is shorter, clearer and passes all four test cases right away. The fixed AI version also works correctly, but it has extra code, and I cannot explain every line of it.
+
+**4. What must a human engineer still be responsible for?** The human is responsible for setting the requirements correctly, checking the program on different test cases and understanding the written code. Even if the AI generates a working program, the developer must make sure that it meets all the requirements. AI is a tool, and the responsibility for the final result stays with the human.
+
