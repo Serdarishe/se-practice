@@ -73,5 +73,5 @@ Answer all four, in your own words:
 
 **3. Which artefact would I put my name on, and why?** I would choose the manual version (Part 1). It is shorter, clearer and passes all four test cases right away. The fixed AI version also works correctly, but it has extra code, and I cannot explain every line of it.
 
-**4. What must a human engineer still be responsible for?** The human is responsible for setting the requirements correctly, checking the program on different test cases and understanding the written code. Even if the AI generates a working program, the developer must make sure that it meets all the requirements. AI is a tool, and the responsibility for the final result stays with the human.
+**4. What must a human engineer still be responsible for?** The human is responsible for setting the requirements correctly, checking the program on different test cases and understanding the written code. Even if the AI generates a working program, the developer must make sure that it meets all the requirements. AI is a tool, and the responsibility for the final result stays with the human. Next time I will say in the prompt right away how the program must handle invalid data. I will also check not only normal cases but also edge cases, to make sure the code really works correctly.
 
