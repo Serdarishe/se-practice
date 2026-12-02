@@ -464,31 +464,103 @@ caught and which it could not:
 
 ### 8.1 The first fix
 
-**Finding:** V?
+**Finding:** V1
 
-**Why it is necessary:**
+**Why it is necessary:** F2 says the explanation must agree with the deterministic result and invent no booking details. Before the fix, an answer that gave the wrong reason ("the room is blocked" for an overlap) or invented a person ("Dr. Smith booked it") was shown to the student under the generated label. A real model can write exactly that, so the check must catch it, not only the mock being correct.
 
-**What I rejected from the assistant's proposal, and why:**
+**What I rejected from the assistant's proposal, and why:** two parts of its recommendation. It listed "booked" as a keyword for a reason; I did not use it, because then "Dr. Smith booked it" would count as the overlap reason and pass. And I did not add checks for spelled-out times ("half past ten", "1130") in this fix, to keep it focused on the reason; they stay open in 8.4. The fix is: every Unavailable answer must contain its own reason's words and none of the other reasons' words.
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+diff --git a/week-11/app/src/explain.js b/week-11/app/src/explain.js
+index ee117eb..7149677 100644
+--- a/week-11/app/src/explain.js
++++ b/week-11/app/src/explain.js
+@@ -76,6 +76,15 @@ const POSITIVE = /\bavailable\b|\bis\s+free\b|\bcan\s+book\b/;
+ const CLOCK = /\b(\d{1,2})[:.h](\d{2})\b/g;          // 11:00, 11.00, 11h00
+ const OTHER_TIME = /\b\d{1,2}\s*(?:a\.?m\.?|p\.?m\.?)(?![a-z])|\bnoon\b|\bmidnight\b|\bo'clock\b/;
+ 
++// The words that name each Unavailable reason (V1). The check needs its own one and none of the others.
++const REASON_WORDS = {
++  invalid_time: /\bend time\b|\blater than the start\b|\bend is not after\b|\bbefore the start\b/,
++  past_time: /\bcurrent time\b|\bin the past\b|\balready (?:started|passed)\b/,
++  too_long: /\b120\b|\btoo long\b|\blonger than\b/,
++  room_blocked: /\bblocked\b/,
++  overlap: /\boverlap/,
++};
++
+ function toHHMM(h, m) {
+   return String(Number(h)).padStart(2, '0') + ':' + m;
+ }
+@@ -105,6 +114,13 @@ export function validateExplanationOutput(output, input) {
+   if (input.isAvailable && (!saysYes || saysNo)) return { ok: false, error: 'The explanation does not say available.' };
+   if (!input.isAvailable && (!saysNo || saysYes)) return { ok: false, error: 'The explanation does not say unavailable.' };
+ 
++  // Agrees with reasonCode (V1): an Unavailable answer must name its own reason and no other reason.
++  if (!input.isAvailable) {
++    if (!REASON_WORDS[input.reasonCode].test(text)) return { ok: false, error: 'The explanation does not give the reason ' + input.reasonCode + '.' };
++    const other = Object.keys(REASON_WORDS).find(code => code !== input.reasonCode && REASON_WORDS[code].test(text));
++    if (other) return { ok: false, error: 'The explanation gives another reason (' + other + ').' };
++  }
++
+   // Names no time the request does not contain.
+   const allowed = new Set([input.start, input.end]);
+   for (const [, h, m] of text.matchAll(CLOCK)) {
 ```
+
+Before the fix, the test failed (from the run with both new tests, commit 68c5003):
+
+```text
+   × Review fixes (V1, V2) > V1 F2: an answer that gives a different reason than the reason code is rejected into the fallback 10ms
+   × Review fixes (V1, V2) > V2 F2: a short valid room label ("Lab", "A") does not break the check of a correct answer 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/explain.test.js > Review fixes (V1, V2) > V1 F2: an answer that gives a different reason than the reason code is rejected into the fallback
+    109|   test('V1 F2: an answer that gives a different reason than the reason…
+ FAIL  src/explain.test.js > Review fixes (V1, V2) > V2 F2: a short valid room label ("Lab", "A") does not break the check of a correct answer
+      Tests  2 failed | 35 passed (37)
+```
+
 
 ### 8.2 The second fix
 
-**Finding:** V?
+**Finding:** V2
 
-**Why it is necessary:**
+**Why it is necessary:** the contract allows any room label of 1-60 characters, but the label was cut out of the answer as a plain substring. With "Lab" or "A" it cut letters out of "available", so a correct answer became the fallback (F4 used for no reason). A room called "Lab" is realistic, so this would hide every explanation for it.
 
-**What I rejected from the assistant's proposal, and why:**
+**What I rejected from the assistant's proposal, and why:** its idea of a minimum label length or of skipping the masking for labels under 3 characters: "Lab" has 3 characters and still breaks, so a length rule hides the bug instead of fixing it. I used a whole-word match (no letter or digit just before or after the label), with the label's special characters escaped.
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+diff --git a/week-11/app/src/explain.js b/week-11/app/src/explain.js
+index 7149677..75c529a 100644
+--- a/week-11/app/src/explain.js
++++ b/week-11/app/src/explain.js
+@@ -103,7 +103,9 @@ export function validateExplanationOutput(output, input) {
+ 
+   // The room label is user text: take it out before the checks, so a label like "Lab 10:00." or
+   // "Unavailable Hall" cannot change the sentence count, the times or the status found in the text.
+-  const text = explanation.toLowerCase().split(input.roomLabel.toLowerCase()).join(' the room ');
++  // V2: only whole-word matches, so a short label like "Lab" cannot cut "available" into pieces.
++  const label = input.roomLabel.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++  const text = explanation.toLowerCase().replace(new RegExp('(?<![a-z0-9])' + label + '(?![a-z0-9])', 'g'), ' the room ');
+ 
+   const sentences = text.split(/(?<=[.!?])\s+/).filter(s => s.trim()).length;
+   if (sentences > MAX_SENTENCES) return { ok: false, error: 'The explanation has more than ' + MAX_SENTENCES + ' sentences.' };
 ```
+
+Before the fix, the test failed (same run):
+
+```text
+   × Review fixes (V1, V2) > V1 F2: an answer that gives a different reason than the reason code is rejected into the fallback 10ms
+   × Review fixes (V1, V2) > V2 F2: a short valid room label ("Lab", "A") does not break the check of a correct answer 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/explain.test.js > Review fixes (V1, V2) > V1 F2: an answer that gives a different reason than the reason code is rejected into the fallback
+ FAIL  src/explain.test.js > Review fixes (V1, V2) > V2 F2: a short valid room label ("Lab", "A") does not break the check of a correct answer
+      Tests  2 failed | 35 passed (37)
+```
+
 
 ### 8.3 The final run
 
@@ -496,16 +568,30 @@ The real output of the **full** suite after both fixes: the old booking tests an
 together. Every test must pass.
 
 ```text
-(paste here)
+ RUN  v3.2.7 /home/claude/se-practice/week-11/app
+
+ ✓ src/explain.test.js (11 tests) 117ms
+ ✓ src/booking.test.js (26 tests) 9ms
+
+ Test Files  2 passed (2)
+      Tests  37 passed (37)
+   Start at  13:06:00
+   Duration  576ms (transform 57ms, setup 0ms, collect 71ms, tests 126ms, environment 0ms, prepare 119ms)
 ```
 
 ### 8.4 Ready for demonstration?
 
-**Ready:** yes / no
+**Ready:** yes
 
 **What remains unresolved:**
 
 <!-- Write below this line -->
+
+Ready for a demonstration with the mock: the button works, the fallback works, the status never changes (6.1), 37 tests pass and the build works. Still unresolved:
+- Spelled-out or unformatted times ("half past ten", "1130") still pass the output check (the rest of the reviewer's point 1).
+- V4 (the same check is run three times per click in `main.js`), V5 (`aria-live` on a hidden box, not shown with a screen reader) and V6 (E8's lower time bound) are not changed.
+- There is no automated test of the page (`main.js` + `index.html`), only the manual check in 6.1.
+- No real model was tried; the output check is only as good as the cases above. The page still has three sample rooms instead of one (R6 from Week 10).
 
 ---
 
@@ -515,7 +601,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | `python tests/check_feature.py` gives 27 PASS / 0 FAIL / 0 ERROR (run with no `node_modules/` in `app/`, as in a fresh clone) |
 
 ---
 
