@@ -3,7 +3,7 @@
 //
 // Contract (README 3.2):
 //   Input:  { roomLabel, start, end, isAvailable, reasonCode }
-//   Output: { explanation: string }, checked before it is shown.
+//   Output: { explanation: string }, checked before it is shown: length, sentences, status word, reason (V1), times.
 // Everything that comes in (roomLabel from the user) and goes out (the adapter's text) is untrusted data.
 
 export const REASON_CODES = ['invalid_time', 'past_time', 'too_long', 'room_blocked', 'overlap', 'available'];
@@ -76,6 +76,15 @@ const POSITIVE = /\bavailable\b|\bis\s+free\b|\bcan\s+book\b/;
 const CLOCK = /\b(\d{1,2})[:.h](\d{2})\b/g;          // 11:00, 11.00, 11h00
 const OTHER_TIME = /\b\d{1,2}\s*(?:a\.?m\.?|p\.?m\.?)(?![a-z])|\bnoon\b|\bmidnight\b|\bo'clock\b/;
 
+// The words that name each Unavailable reason (V1). The check needs its own one and none of the others.
+const REASON_WORDS = {
+  invalid_time: /\bend time\b|\blater than the start\b|\bend is not after\b|\bbefore the start\b/,
+  past_time: /\bcurrent time\b|\bin the past\b|\balready (?:started|passed)\b/,
+  too_long: /\b120\b|\btoo long\b|\blonger than\b/,
+  room_blocked: /\bblocked\b/,
+  overlap: /\boverlap/,
+};
+
 function toHHMM(h, m) {
   return String(Number(h)).padStart(2, '0') + ':' + m;
 }
@@ -104,6 +113,13 @@ export function validateExplanationOutput(output, input) {
   const saysYes = POSITIVE.test(text.replace(new RegExp(NEGATIVE.source, 'g'), ' '));
   if (input.isAvailable && (!saysYes || saysNo)) return { ok: false, error: 'The explanation does not say available.' };
   if (!input.isAvailable && (!saysNo || saysYes)) return { ok: false, error: 'The explanation does not say unavailable.' };
+
+  // Agrees with reasonCode (V1): an Unavailable answer must name its own reason and no other reason.
+  if (!input.isAvailable) {
+    if (!REASON_WORDS[input.reasonCode].test(text)) return { ok: false, error: 'The explanation does not give the reason ' + input.reasonCode + '.' };
+    const other = Object.keys(REASON_WORDS).find(code => code !== input.reasonCode && REASON_WORDS[code].test(text));
+    if (other) return { ok: false, error: 'The explanation gives another reason (' + other + ').' };
+  }
 
   // Names no time the request does not contain.
   const allowed = new Set([input.start, input.end]);
