@@ -1,0 +1,30 @@
+$ py marks.py "85, 23, 45, 90, 92"
+Valid marks: 5
+Average:     67.00
+Highest:     92
+Lowest:      23
+Pass rate:   60.0%
+
+$ py marks.py "88, 47, -5, 101, abc, 73, 50, , 100"
+Valid marks: 5
+Average:     71.60
+Highest:     100
+Lowest:      47
+Pass rate:   80.0%
+
+$ py marks.py "10, 20, 30"
+Valid marks: 3
+Average:     20.00
+Highest:     30
+Lowest:      10
+Pass rate:   0.0%
+
+$ py marks.py "abc, , xyz"
+No valid marks (0-100) were given, so there are no statistics.
+
+$ py marks.py   (reads marks.txt)
+Valid marks: 5
+Average:     71.60
+Highest:     100
+Lowest:      47
+Pass rate:   80.0%
