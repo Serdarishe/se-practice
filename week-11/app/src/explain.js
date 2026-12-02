@@ -103,7 +103,9 @@ export function validateExplanationOutput(output, input) {
 
   // The room label is user text: take it out before the checks, so a label like "Lab 10:00." or
   // "Unavailable Hall" cannot change the sentence count, the times or the status found in the text.
-  const text = explanation.toLowerCase().split(input.roomLabel.toLowerCase()).join(' the room ');
+  // V2: only whole-word matches, so a short label like "Lab" cannot cut "available" into pieces.
+  const label = input.roomLabel.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const text = explanation.toLowerCase().replace(new RegExp('(?<![a-z0-9])' + label + '(?![a-z0-9])', 'g'), ' the room ');
 
   const sentences = text.split(/(?<=[.!?])\s+/).filter(s => s.trim()).length;
   if (sentences > MAX_SENTENCES) return { ok: false, error: 'The explanation has more than ' + MAX_SENTENCES + ' sentences.' };
