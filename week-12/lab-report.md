@@ -579,9 +579,11 @@ Both are functionally equal on T1-T8 as recorded. The code build is better on re
 
 ### 9.4 My recommendation
 
-**Recommended:** code-based / low-code
+**Recommended:** code-based
 
 <!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
+
+I would recommend the code-based approach. Both versions passed 8/8 tests and took the same time to build (3 min each, §7.1), but the automatic testing of the code is much faster (1 min against 7 min), and in the table you can delete a formula by accident or not count an extra booking (§5.3, §9.3).
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -589,7 +591,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | the last run was clean, 18/18 PASS |
 
 ---
 
@@ -604,3 +606,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      took 34 minutes against 6." -->
 
 <!-- Write your reflection below this line -->
+
+AI helped to make both versions, wrote the formulas for the table, prepared the tests and compared the results. This saved time on development. The formula that AI suggested did not count a third booking, and this could give a wrong availability status for the room. Also AI left an unneeded file `explain-panel.html`, which I deleted myself. I checked test T7: a booking from 13:00 for 60 minutes touches the border of B2 but does not overlap it, so the result must be `available`. I also checked the export and made sure that the table does not count a third booking.
