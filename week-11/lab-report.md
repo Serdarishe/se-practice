@@ -319,31 +319,39 @@ B is the only one that invented nothing in all three answers and kept the same s
 
 | ID | Case | Expected | Observed | Verdict | How |
 | --- | --- | --- | --- | --- | --- |
-| E1 | available | | | | |
-| E2 | overlap | | | | |
-| E3 | blocked room | | | | |
-| E4 | invalid time | | | | |
-| E5 | past time | | | | |
-| E6 | empty input | | | | |
-| E7 | long input | | | | |
-| E8 | timeout | | | | |
-| E9 | simulated API failure | | | | |
-| UI | the UI never changes the deterministic decision | | | | |
+| E1 | available | `available`; the explanation says available | `isAvailable: true`, `reasonCode: 'available'`; source `adapter`: "A101 - Lecture Hall is available from 11:00 to 12:00. It passes every booking rule, but nothing has been booked yet." | pass | `E1 F2: 11:00-12:00 at 09:00 is available and the explanation says available` |
+| E2 | overlap | `overlap`; says unavailable, mentions the overlap | `false`, `overlap`; "... is unavailable from 10:30 to 11:30. The requested time overlaps an existing booking." | pass | `E2 F2: 10:30-11:30 overlaps 10:00-11:00; the explanation says unavailable and mentions the overlap` |
+| E3 | blocked room | `room_blocked` | `false`, `room_blocked`; "C310 - Computer Lab is unavailable ... The room is blocked, so it cannot be booked." | pass | `E3 F1: a blocked room gives room_blocked, and the explanation keeps it unavailable` |
+| E4 | invalid time | `invalid_time` | `false`, `invalid_time`; the explanation says unavailable | pass | `E4 F1: 12:30-12:00 is invalid_time` |
+| E5 | past time | `past_time` | `false`, `past_time` | pass | `E5 F1: 08:00-08:30 at 09:00 is past_time` |
+| E6 | empty input | rejected before the adapter is called | `{ ok: false, error: 'roomLabel must be 1-60 characters after trimming.' }`, the counting adapter was called 0 times | pass | `E6 F3: a blank room label is rejected and the adapter is never called` |
+| E7 | long input | rejected | 500 x `'x'`: `ok: false`, adapter called 0 times | pass | `E7 F3: a 500-character room label is rejected and the adapter is never called` |
+| E8 | timeout | the fallback, within the timeout | an adapter that never resolves, timeout 100 ms: source `fallback`, `fallbackReason: 'timeout'`, decision kept (`false`, `overlap`), returned after about 100 ms (test bounds 90-1000 ms) | pass | `E8 F4: an adapter that never answers times out into the fallback, within the timeout` |
+| E9 | simulated API failure | the fallback | an adapter that throws `503 Service Unavailable`: source `fallback`, `fallbackReason: 'adapter_error'`, decision kept (`true`, `available`), the error text is not shown | pass | `E9 F4: an adapter that throws (simulated API failure) gives the fallback and keeps the decision` |
+| UI | the UI never changes the deterministic decision | the status line (Available / Unavailable and its reason) is the same before and after "Explain availability", with the mock and with the failing adapter | 8 cases on the page (A101 11:00-12:00 and 10:30-11:30, C310 blocked, 12:30-12:00, 08:00-08:30, B204 12:00-14:01, and two with Simulate API failure): the `#result` text was identical before and after Explain in all 8; the explanation only appears in the dashed box below | pass | manual - Chromium (Playwright from my Claude session) on the Vite dev page: clicked Check, saved `#result`, clicked Explain, compared |
 
 ### 6.2 The run after the feature
 
 The real output of `npx vitest run` with `explain.test.ts` in place (before the review fixes):
 
 ```text
-(paste here)
+ RUN  v3.2.7 /home/claude/se-practice/week-11/app
+
+ ✓ src/explain.test.js (9 tests) 116ms
+ ✓ src/booking.test.js (26 tests) 12ms
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  13:02:26
+   Duration  795ms (transform 69ms, setup 0ms, collect 97ms, tests 128ms, environment 0ms, prepare 172ms)
 ```
 
 ### 6.3 Screenshots
 
 | File | What it shows |
 | --- | --- |
-| `evidence/explain-available.png` | |
-| `evidence/explain-fallback.png` | |
+| `evidence/explain-available.png` | A101, now 09:00, 11:00-12:00: green "Available" status, and under it the dashed box "GENERATED EXPLANATION (MOCK), NOT A BOOKING DECISION" with the mock's sentence (1100 px wide) |
+| `evidence/explain-fallback.png` | A101, 10:30-11:30 with "Simulate API failure" ticked: red "Unavailable - Overlaps the existing booking 10:00 - 11:00 (AC4)" unchanged, and the box "FALLBACK EXPLANATION (FIXED TEXT FROM THE BOOKING RULES), NOT A BOOKING DECISION" with the fixed overlap sentence and "The explanation service failed" |
 
 ---
 
