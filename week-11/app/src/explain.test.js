@@ -101,3 +101,25 @@ describe('E8-E9: a failing model gives the safe fallback (F4)', () => {
     expect(result.explanation).not.toMatch(/503|Service/);
   });
 });
+
+describe('Review fixes (V1, V2)', () => {
+  const overlap = { roomLabel: 'A101 - Lecture Hall', start: '10:30', end: '11:30', isAvailable: false, reasonCode: 'overlap' };
+  const answer = text => async () => ({ explanation: text });
+
+  test('V1 F2: an answer that gives a different reason than the reason code is rejected into the fallback', async () => {
+    const wrongReason = await explainAvailability(overlap, answer('A101 - Lecture Hall is unavailable because the room is blocked.'), 500);
+    expect(wrongReason).toMatchObject({ source: 'fallback', fallbackReason: 'invalid_output', reasonCode: 'overlap' });
+    const invented = await explainAvailability(overlap, answer('A101 - Lecture Hall is unavailable because Dr. Smith booked it.'), 500);
+    expect(invented).toMatchObject({ source: 'fallback', fallbackReason: 'invalid_output' });
+    const right = await explainAvailability(overlap, answer('A101 - Lecture Hall is unavailable from 10:30 to 11:30. That time overlaps an existing booking.'), 500);
+    expect(right).toMatchObject({ source: 'adapter' });
+  });
+
+  test('V2 F2: a short valid room label ("Lab", "A") does not break the check of a correct answer', async () => {
+    for (const roomLabel of ['Lab', 'A']) {
+      const input = { roomLabel, start: '11:00', end: '12:00', isAvailable: true, reasonCode: 'available' };
+      const result = await explainAvailability(input, mockAdapter, 500);
+      expect(result).toMatchObject({ source: 'adapter', isAvailable: true });
+    }
+  });
+});

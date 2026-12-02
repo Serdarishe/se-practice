@@ -364,18 +364,72 @@ Where it ran, how you made sure it could not edit, and what you gave it (the dif
 
 <!-- Write below this line -->
 
+A separate Claude Code subagent of the read-only "Plan" type (its tool set has no Edit or Write tool), on a different model than the builder: claude-sonnet-5-5 (the builder was claude-opus-5-5). I also told it in the first lines not to create, change or delete files. I gave it file paths to read: the diff from the checkpoint (`git diff 51c299b -- app`, 483 lines), the course `README.md` (contract in section 3, F1-F5 in 3.4), `app/AGENTS.md` (AC1-AC6, the repository instructions), and both test files; F1-F5 were also written out in the message. It ran `npm test` and some `node -e` checks, which write nothing. Afterwards `git status --short` was empty: nothing changed.
+
 ### 7.2 The review prompt and the answer
 
-What you sent, exactly (the deck's prompt):
+What you sent, exactly (the deck's prompt). The part in brackets is the context I gave with it; the last paragraph is the deck's prompt unchanged:
 
 ```text
-(paste here)
+[Context for the review. You are in read-only plan mode: do not modify, create or delete any file, and do not run commands that write files. Project: /home/claude/se-practice/week-11/app (plain JavaScript + Vite + Vitest).
+- The proposed diff (from the checkpoint commit 51c299b to now, app/ only): /tmp/claude-0/-home-claude/84738777-7be3-5ac0-85d1-0af283e6570e/scratchpad/w11_review.diff
+- The course README with the feature contract (section 3) and F1-F5 (section 3.4): /home/claude/se-practice/week-11/README.md
+- The repository instructions with AC1-AC6: /home/claude/se-practice/week-11/app/AGENTS.md
+- The tests: app/src/booking.test.js (26, the old suite) and app/src/explain.test.js (E1-E9). You may read any file in the project and run `npm test` (it writes nothing).
+F1 Existing availability and overlap rules remain unchanged. F2 The explanation agrees with the deterministic result; no invented booking details. F3 Empty, malformed or overly long input is rejected. F4 API timeout, error or unavailable key produces a safe fallback. F5 A user can distinguish generated explanation from confirmed booking status.]
+
+Act as a read-only agentic code reviewer. Inspect the proposed diff in context, repository instructions, and tests. Review correctness, security, maintainability, and performance. For each issue, provide severity, affected file, evidence, reproduction or verification method, and a minimal recommendation. Do not edit files. Clearly distinguish confirmed findings from hypotheses.
 ```
 
 The reviewer's answer, pasted unedited:
 
 ```text
-(paste here)
+Review of the w11 diff (checkpoint 51c299b to now, app/ only). I read the diff, AGENTS.md, README sections 3.x, booking.js and main.js. I ran `npm test` (35/35 pass: 26 old + 9 E) and probed explain.js with throwaway `node -e` snippets (nothing written). No blocker found. F1, F3, F4, F5 look met. F2 is only partly enforced.
+
+CONFIRMED (reproduced by running code)
+
+1. MEDIUM, src/explain.js lines 163-205 (validateExplanationOutput), F2. The output check does not verify the reason, only the status word and clock times.
+   - Input: roomLabel "A101", 10:30-11:30, isAvailable=false, reasonCode="overlap". Adapter output "A101 is unavailable because the room is blocked." returns source: 'adapter' (accepted). It contradicts the deterministic reason.
+   - Also accepted: "A101 is unavailable because Dr. Smith booked it."
+   - Also accepted: "unavailable; it overlaps a 3 hour booking by the dean."
+   - Also accepted: "unavailable at half past ten." and "unavailable at 1130 tomorrow." Only HH:MM, am/pm, noon, midnight and o'clock are caught.
+   - README 3.2 asks for "no invented booking details" and for names of no time outside the request. The validator only partly does this.
+   - Verify: run `explainAvailability(base, async () => ({explanation: ...}), 500)` with the strings above.
+   - Minimal fix: per reasonCode, require one keyword (overlap, blocked, 120, "end time", "current time", "booked") and reject the keywords of the other codes. Add 2 tests, for example V1 F2 "wrong reason rejected".
+
+2. LOW, src/explain.js line 186, F2/F4 (a safe degradation, not a wrong answer). The label is removed from the text with a plain substring split.
+   - A valid short label such as "A" (roomLabel is 1-60 characters) turns "available" into "the room vailable". The mock's own output then fails with invalid_output, so the user always gets the fallback.
+   - Verified: label "A" + mockAdapter gives source 'fallback', fallbackReason 'invalid_output'.
+   - Real labels in main.js ("A101 - ...") are not affected. Recommendation: replace only whole-word matches, or require a minimum label length, or ignore the label removal when it is shorter than 3 characters.
+
+3. LOW, src/explain.test.js, test gap. The tests never exercise validateExplanationOutput or the invalid_output and no_adapter paths.
+   - There is no test for a contradicting status, an invented time, a third sentence, text over 280 characters, or a label with "." or "unavailable" in it (the label-masking logic has no test).
+   - There is no test for `availabilityReason` returning too_long, and no test of the F5 label text.
+   - Verify: grep -n "availabilityReason\|too_long" src/booking.test.js has no hits. E-tests do not cover `too_long`.
+   - Add 4-5 short tests (README Part 6 expects "V1 F2: ..." style).
+
+HYPOTHESES (not run)
+
+4. LOW, src/main.js lines 74-77 and 91-99. `checkBooking`, `canBook` and `availabilityReason` each run the same check, three times per click.
+   - Cost is negligible. For maintainability, compute `const reasonCode = availabilityReason(request)` once and derive `isAvailable = reasonCode === 'available'`.
+   - The status line is still built from `check` while the decision comes from a second call. They agree today because the function is pure.
+
+5. LOW, F5/a11y, src/explain-panel.html and index.html. `aria-live` sits on a section that is toggled with `hidden`. Some screen readers do not announce a region that is inserted or unhidden as a whole.
+   - Suggestion: keep a persistent live region and fill it.
+   - The fallback text starts with "Available:" / "Unavailable:", which looks like the status line. The label above it mitigates this, so it is acceptable.
+
+6. LOW, tests. E8 asserts `took >= 90` for a 100 ms timer. Timers can in rare cases fire about 1 ms early on some platforms, so it could be flaky. Use >= 80.
+
+7. INFO, spec drift. README 3.3 names `src/explain.ts`; this project is plain JS, so `src/explain.js` is the correct equivalent. Say so in the lab report. The control-character regex also misses zero-width and bidi characters (for example ‮) in roomLabel. This is not reachable, since the label comes from a fixed room list.
+
+CHECKED, NO ISSUE
+- F1: `canBook` = `availabilityReason(...) === 'available'`, and the rule order lives only in `checkBooking`. The 26 old tests pass.
+- Security (README 3.5): no key, no env variable, no SDK or provider URL under src/. `textContent` is used for all untrusted text. `innerHTML` is only used for static template markup.
+- F4: timeout, throw, synchronous throw, missing adapter and bad output all return a fallback. `detail` is generic and does not leak error messages. `Promise.race` leaves no unhandled rejection. The stale-response guard (`explainRun`) is correct.
+- AGENTS.md: no new package, no backend.
+- Not run: `npm run build` (it writes dist/), so the `?raw` import is unverified in the Vite build. Vitest does not import main.js, so `main.js` has no automated coverage.
+
+Memory-derived facts used: none.
 ```
 
 ### 7.3 The findings, verified
@@ -386,9 +440,12 @@ At least **three**; at least **two** `confirmed`. **Category:** `correctness`, `
 
 | ID | Finding (short) | Category | Severity | File | How I verified it | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V1 | | | | | | | |
-| V2 | | | | | | | |
-| V3 | | | | | | | |
+| V1 | the output check only looks at the status word and clock times, so a wrong reason ("unavailable because the room is blocked" for an overlap) or an invented person ("Dr. Smith booked it") is shown as the explanation (F2) | correctness | medium | `app/src/explain.js` (`validateExplanationOutput`) | ran its three example answers through `explainAvailability` with reasonCode `overlap` in node: all three came back `source: 'adapter'`; then my test `V1 F2: ...` failed before the fix (6.2 is green, the failing run is in 8.1) | confirmed | reviewer |
+| V2 | the room label is cut out of the answer with a plain substring split, so a short valid label breaks words: with "Lab", "avai**lab**le" is cut and the mock's correct answer becomes the fallback | correctness | low | `app/src/explain.js` (`validateExplanationOutput`, the label masking) | ran the mock with labels "A", "Lab" and "A101 - Lecture Hall": the first two gave `fallback` / `invalid_output`, the real label `adapter`; "Lab" is my own addition (the reviewer only tried "A"); test `V2 F2: ...` failed before the fix | confirmed | both |
+| V3 | the tests never check the output check itself, the `invalid_output` / `no_adapter` paths or the `too_long` code | tests | low | `app/src/explain.test.js`, `app/src/booking.test.js` | `grep -c too_long` in both test files gives 0; no test before V1/V2 called an adapter with a bad answer; V1 and V2 now cover two output-check cases | confirmed | reviewer |
+| V4 | `main.js` runs the same check three times per click (`checkBooking`, `canBook`, `availabilityReason`) and draws the status from one call and the decision from another | maintainability | low | `app/src/main.js` (`runCheck`, lines 68 and 77) | read the lines: `const check = checkBooking(request)` and `isAvailable: canBook(request), reasonCode: availabilityReason(request)`; they agree today only because `checkBooking` is pure; the page check in 6.1 (8 cases) showed no difference | confirmed | reviewer |
+| V5 | `aria-live` on a section that is shown with `hidden`, so some screen readers may not announce the explanation | maintainability | low | `app/src/explain-panel.html` | the markup is as it says (`aria-live="polite"` on the section, `#explain` toggled with `hidden`), but I have no screen reader to show that the announcement is missed | plausible | reviewer |
+| V6 | E8 asserts `took >= 90` for a 100 ms timer and could be flaky if a timer fires early | tests | low | `app/src/explain.test.js` (E8) | E8 took 102 ms and passed in every run I made (5 runs); I could not make it fire early, so the flake is not shown | plausible | reviewer |
 
 ### 7.4 My own inspection, and the linter
 
@@ -396,6 +453,10 @@ What you checked by hand that the reviewer did not, and which of these findings 
 caught and which it could not:
 
 <!-- Write below this line -->
+
+- By hand, beyond the reviewer: I tried the label "Lab" for V2 (a real-looking room name that breaks because "available" contains "lab"; the reviewer only tried "A"), and I checked the page itself in 8 cases (6.1, UI row), which the reviewer did not open. It also did not run `npm run build`; I ran it (2.1 and after the fixes) and the `?raw` import of `explain-panel.html` builds.
+- I also checked the claim of point 7 that the label comes from a fixed list: true, `roomLabel` is `room.name` from the three hard-coded rooms in `main.js`, so V2 cannot happen on today's page, only through the module's contract.
+- A linter: the project has none (`npm run lint` is missing). ESLint could have caught nothing of V1, V2 or V3: they are about what the text means and what the tests cover, which needs the contract (rule-based vs. contextual review). It could flag style around V4 at most (no rule finds "the same pure function called three times"), and nothing about V5 without an a11y plugin.
 
 ---
 
