@@ -625,3 +625,6 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      because the timeout was never armed; V1 was confirmed by a test that failed before the fix." -->
 
 <!-- Write your reflection below this line -->
+
+Claude added the "Explain availability" button and made the file `explain.js` with a mock adapter, a timeout and a fallback text for the case of an error. I put in prompt B myself and removed the incorrect time 24:00. I checked the tests E1-E9, including the situation when the adapter hangs and the fallback text appears (E8). I also checked by hand on the page that after pressing the Explain button the availability status of the room does not change. The review found two errors: the check let through a wrong reason for the room being unavailable (V1), and the room name "Lab" broke the handling of the word "available" (V2). I fixed both errors. Before the fix the tests did not pass, after the fix they passed. The final result: 37 of 37 tests passed.
+
