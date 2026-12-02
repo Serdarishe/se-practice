@@ -85,10 +85,10 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Field | Type and allowed values | Code-based control or value | Low-code control or value |
 | --- | --- | --- | --- |
-| `start` | time HH:MM, the same day | `<input type="time" id="start">` | cell "Start" (time format HH:MM) |
-| `durationMinutes` | a whole number of minutes; 1-120 is valid | `<input type="number" id="duration" step="1">` | cell "Duration (min)" (number) |
+| `start` | time HH:MM, the same day | time input `<input type="time" id="start">` | cell "Start" (time format HH:MM) |
+| `durationMinutes` | a whole number of minutes; 1-120 is valid | number input `<input type="number" id="duration" step="1">` | cell "Duration (min)" (number) |
 | `roomBlocked` | yes / no | checkbox "Room is blocked" (checked = yes) | cell "Room blocked" with a drop-down yes / no (data validation) |
-| `now` | time HH:MM, 09:00 in the tests | `<input type="time" id="now" value="09:00">` | cell "Now" (time, typed 09:00) |
+| `now` | time HH:MM, 09:00 in the tests | time input `<input type="time" id="now" value="09:00">` | cell "Now" (time, typed 09:00) |
 | `bookings` | the fixed list B1 10:00-11:00, B2 14:00-15:00; never changed by a check | `BOOKINGS` constant in `src/availability.js`, shown as a list under the form | sheet "Bookings": two rows B1 and B2 (start, end) |
 | `isAvailable` | true / false | status line "Available" (green) / "Unavailable" (red) plus `isAvailable: true/false` | cell "isAvailable" = TRUE / FALSE (formula) |
 | `reasonCode` | one of available, invalid_time, past_time, too_long, room_blocked, overlap | a line `reasonCode: overlap` under the status | cell "reasonCode" (formula) |
