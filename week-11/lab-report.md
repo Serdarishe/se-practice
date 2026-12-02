@@ -1,8 +1,8 @@
 # Week 11 — Lab report
 
-**Name:**
-**Group:**
-**Date:**
+**Name:** Serdar Dundar (24B031016)
+**Group:** CSCI-2208
+**Date:** 2026-12-02
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -13,14 +13,14 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Assistant I built the feature with (tool) | |
-| Its exact model (with its version, or `not displayed`) | |
-| Assistant I reviewed with (tool) | |
-| Its exact model (with its version, or `not displayed`) | |
-| Starting point (`week-10` or `week-08`) | |
-| Baseline commit — the checkpoint of Part 0 | |
-| Where I ran the tests (Bolt terminal / my computer / Codespace) | |
-| Vitest version (the `RUN  v…` line of a run) | |
+| Assistant I built the feature with (tool) | Claude Code - a subagent with file access, started from my Claude session |
+| Its exact model (with its version, or `not displayed`) | claude-opus-5-5 |
+| Assistant I reviewed with (tool) | Claude Code - a separate read-only "Plan" subagent (no Edit/Write tools), a different model from the builder |
+| Its exact model (with its version, or `not displayed`) | claude-sonnet-5-5 |
+| Starting point (`week-10` or `week-08`) | week-10 |
+| Baseline commit — the checkpoint of Part 0 | 51c299b (`week-11: baseline from week 10`) |
+| Where I ran the tests (Bolt terminal / my computer / Codespace) | Claude cloud session (Linux, Node 22), in `week-11/app/` - the same commands work on my computer |
+| Vitest version (the `RUN  v…` line of a run) | 3.2.7 |
 
 ---
 
@@ -33,25 +33,32 @@ Run each command in `week-11/app/` before any change. **Exists:** `yes` or `no`.
 
 | Command | Exists | Result | Note |
 | --- | --- | --- | --- |
-| `npx vitest run` | | | |
-| `npm run build` | | | |
-| `npm run lint` | | | |
+| `npx vitest run` | yes | pass | 26 passed (26) - this is my floor |
+| `npm run build` | yes | pass | `vite build`: 5 modules, built in 388ms (dist/ deleted after, not committed) |
+| `npm run lint` | no | missing | `npm error Missing script: "lint"` - still no linter (Week 10, row 1b) |
 
 ### 2.2 The baseline test run
 
 The **real** output of `npx vitest run` in `week-11/app/`, before any change:
 
 ```text
-(paste here)
+ RUN  v3.2.7 /home/claude/se-practice/week-11/app
+
+ ✓ src/booking.test.js (26 tests) 10ms
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  12:55:54
+   Duration  261ms (transform 28ms, setup 0ms, collect 33ms, tests 10ms, environment 0ms, prepare 61ms)
 ```
 
 ### 2.3 What I located
 
 | What | Where (file, and the function or component name) |
 | --- | --- |
-| The availability function | |
-| The UI component | |
-| The repository instructions | |
+| The availability function | `app/src/booking.js`: `checkBooking(input)` (the rules AC1-AC4, returns `{ ok, rule }`) and `canBook(input)` = `checkBooking(input).ok` (Week 10 refactor) |
+| The UI component | `app/index.html` (the form) with `app/src/main.js` (the click handler and `reasonFor()`, which turns the rule into a message) - plain JS, no React |
+| The repository instructions | `app/AGENTS.md` - the playbook patched in Week 10 (plain JS files, AC1-AC6, `npm test`, never deploy, no login/database/secrets) |
 
 ---
 
@@ -61,18 +68,20 @@ The **real** output of `npx vitest run` in `week-11/app/`, before any change:
 
 <!-- The deck's sentence, exactly. -->
 
+As a student, I want a short explanation of room availability so I understand the decision.
+
 ### 3.2 The contract
 
 One row per field. **Validation** is what you reject, and how.
 
 | Field | Direction | Type / format | Validation |
 | --- | --- | --- | --- |
-| `roomLabel` | input | | |
-| `start` | input | | |
-| `end` | input | | |
-| `isAvailable` | input | | |
-| `reasonCode` | input | | |
-| `explanation` | output | | |
+| `roomLabel` | input | string, 1-60 characters after trimming | not a string, empty or only spaces after `trim()`, or longer than 60 → rejected before the adapter is called, the fallback is shown; it is data, never instructions |
+| `start` | input | string `"HH:MM"` (00:00-23:59) | must match `^([01]\d\|2[0-3]):[0-5]\d$` → otherwise rejected, fallback |
+| `end` | input | string `"HH:MM"` (00:00-23:59) | same pattern as `start` → otherwise rejected, fallback |
+| `isAvailable` | input | boolean, from `canBook` | must be `true` or `false` (`typeof === 'boolean'`), and must agree with `reasonCode` (`true` only with `available`) → otherwise rejected |
+| `reasonCode` | input | one of `available`, `invalid_time`, `past_time`, `too_long`, `room_blocked`, `overlap`, from `availabilityReason` | any other value → rejected, fallback |
+| `explanation` | output | `{ explanation: string }` | checked before it is shown: not empty, at most 280 characters, at most 2 sentences, says available/unavailable the same way as `isAvailable`, names no time (HH:MM) that is not the request's `start` or `end` → otherwise the fallback built from `reasonCode` |
 
 ### 3.3 Acceptance criteria and failure behaviour
 
@@ -80,12 +89,18 @@ F1–F5 (README §3.4), then what the student sees in each failure:
 
 <!-- Write below this line -->
 
+- **F1** Existing availability and overlap rules remain unchanged: `canBook` and the 26 baseline tests stay as they are; the reason code is read from the same `checkBooking`.
+- **F2** The explanation agrees with the deterministic result; no invented booking details: the output check rejects a text whose available/unavailable wording or times disagree with the input.
+- **F3** Empty, malformed or overly long input is rejected: the input check runs before the adapter is called.
+- **F4** API timeout, error or unavailable key produces a safe fallback: a timer and a `try/catch` around the adapter; the fallback is a fixed sentence per reason code.
+- **F5** A user can distinguish generated explanation from confirmed booking status: the explanation sits in its own box under the status, labelled "Generated explanation (mock), not a booking decision".
+
 | Failure | What the student sees |
 | --- | --- |
-| Invalid input (empty, malformed, too long) | |
-| The model times out | |
-| The model fails (error, no key) | |
-| The model's answer contradicts the decision, or invents a detail | |
+| Invalid input (empty, malformed, too long) | The status (Available / Unavailable) stays as the checker said; the explanation box shows the fallback sentence for the reason code, marked as the fallback; the model is not called |
+| The model times out | After the timeout the box shows the same fallback sentence; the status line does not change and the page keeps working |
+| The model fails (error, no key) | The adapter's error is caught; the box shows the fallback sentence; no error text or stack trace is shown |
+| The model's answer contradicts the decision, or invents a detail | The output check rejects it (wrong available/unavailable word, a time not in the request, too long, more than 2 sentences); the box shows the fallback instead, never the model's text |
 
 ### 3.4 The flow
 
@@ -93,7 +108,15 @@ A written flow with arrows (`->`), or a diagram in a code block. Name your check
 adapter, and say which one decides availability.
 
 ```text
-(paste here)
+student input (room, now, start, end)
+  -> main.js: the empty-field check
+  -> booking.js availabilityReason(request)   (the rule engine, = checkBooking AC1-AC4)
+  -> { isAvailable = canBook(request), reasonCode }   <- THIS decides availability; the status line is drawn from it
+  -> [Explain availability] -> explain.js explainAvailability({ roomLabel, start, end, isAvailable, reasonCode }, adapter, timeoutMs)
+       -> input check (F3) -> adapter (mockAdapter, or a server-side model later) with a timeout (F4)
+       -> output check (F2) -> explanation, or the fallback from reasonCode
+  -> page: the explanation in its own box, labelled "Generated explanation (mock), not a booking decision" (F5)
+The adapter only explains; it never decides and never changes isAvailable or the bookings.
 ```
 
 ---
