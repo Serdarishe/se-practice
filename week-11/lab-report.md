@@ -468,15 +468,24 @@ caught and which it could not:
 
 **Why it is necessary:** F2 says the explanation must agree with the deterministic result and invent no booking details. Before the fix, an answer that gave the wrong reason ("the room is blocked" for an overlap) or invented a person ("Dr. Smith booked it") was shown to the student under the generated label. A real model can write exactly that, so the check must catch it, not only the mock being correct.
 
-**What I rejected from the assistant's proposal, and why:** two parts of its recommendation. It listed "booked" as a keyword for a reason; I did not use it, because then "Dr. Smith booked it" would count as the overlap reason and pass. And I did not add checks for spelled-out times ("half past ten", "1130") in this fix, to keep it focused on the reason; they stay open in 8.4. The fix is: every Unavailable answer must contain its own reason's words and none of the other reasons' words.
+**What I rejected from the assistant's proposal, and why:** two parts of its recommendation. It listed "booked" as a keyword for a reason; I did not use it, because then "Dr. Smith booked it" would count as the overlap reason and pass. And I did not add checks for spelled-out times ("half past ten", "1130") in this fix, to keep it focused on the reason; they stay open in 8.4. The fix is: every Unavailable answer must contain its own reason's words and none of the other reasons' words; the contract line at the top of `explain.js` now lists what the output check covers.
 
 The diff (`git diff`):
 
 ```text
 diff --git a/week-11/app/src/explain.js b/week-11/app/src/explain.js
-index ee117eb..7149677 100644
+index ee117eb..bd4806c 100644
 --- a/week-11/app/src/explain.js
 +++ b/week-11/app/src/explain.js
+@@ -3,7 +3,7 @@
+ //
+ // Contract (README 3.2):
+ //   Input:  { roomLabel, start, end, isAvailable, reasonCode }
+-//   Output: { explanation: string }, checked before it is shown.
++//   Output: { explanation: string }, checked before it is shown: length, sentences, status word, reason (V1), times.
+ // Everything that comes in (roomLabel from the user) and goes out (the adapter's text) is untrusted data.
+ 
+ export const REASON_CODES = ['invalid_time', 'past_time', 'too_long', 'room_blocked', 'overlap', 'available'];
 @@ -76,6 +76,15 @@ const POSITIVE = /\bavailable\b|\bis\s+free\b|\bcan\s+book\b/;
  const CLOCK = /\b(\d{1,2})[:.h](\d{2})\b/g;          // 11:00, 11.00, 11h00
  const OTHER_TIME = /\b\d{1,2}\s*(?:a\.?m\.?|p\.?m\.?)(?![a-z])|\bnoon\b|\bmidnight\b|\bo'clock\b/;
@@ -534,7 +543,7 @@ The diff (`git diff`):
 
 ```text
 diff --git a/week-11/app/src/explain.js b/week-11/app/src/explain.js
-index 7149677..75c529a 100644
+index bd4806c..e0e38c4 100644
 --- a/week-11/app/src/explain.js
 +++ b/week-11/app/src/explain.js
 @@ -103,7 +103,9 @@ export function validateExplanationOutput(output, input) {
@@ -570,13 +579,13 @@ together. Every test must pass.
 ```text
  RUN  v3.2.7 /home/claude/se-practice/week-11/app
 
- ✓ src/explain.test.js (11 tests) 117ms
- ✓ src/booking.test.js (26 tests) 9ms
+ ✓ src/explain.test.js (11 tests) 111ms
+ ✓ src/booking.test.js (26 tests) 7ms
 
  Test Files  2 passed (2)
       Tests  37 passed (37)
-   Start at  13:06:00
-   Duration  576ms (transform 57ms, setup 0ms, collect 71ms, tests 126ms, environment 0ms, prepare 119ms)
+   Start at  13:06:55
+   Duration  561ms (transform 65ms, setup 0ms, collect 77ms, tests 119ms, environment 1ms, prepare 107ms)
 ```
 
 ### 8.4 Ready for demonstration?
