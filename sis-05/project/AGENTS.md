@@ -14,7 +14,7 @@ real room names, timetables, people or KBTU portal data.
 | File | What it does |
 | --- | --- |
 | `index.html` | the page: the form (current time, start, duration, blocked) and the result box |
-| `src/main.js` | UI only: reads the form, calls `checkAvailability`, shows the result with `textContent` |
+| `src/main.js` | UI only: fills "Current time" from the clock on load, reads the form, calls `checkAvailability`, shows the result with `textContent` |
 | `src/availability.js` | `checkAvailability()`: the fixed data (A-101, bookings B1 10:00-11:00, B2 14:00-15:00) and the output `{ isAvailable, reasonCode, message }` |
 | `src/validation.js` | `validateRequest()`: "HH:MM" and duration to minutes, rule 1 `invalid_time` |
 | `src/booking.js` | `checkBooking()` / `availabilityReason()` / `canBook()`: rules 2-6 in order, the only place they are written |

@@ -1,6 +1,7 @@
 // Week 12 - the UI display only. No booking rules here: the decision comes from availability.js,
 // which uses validation.js (rule 1) and booking.js (rules 2-6). Everything is shown with textContent.
 import { checkAvailability, ROOM_NAME, FIXED_BOOKINGS } from './availability.js';
+import { formatTime } from './validation.js';
 
 const $ = id => document.getElementById(id);
 
@@ -38,4 +39,9 @@ $('form').addEventListener('submit', event => {
 });
 
 $('blocked').addEventListener('change', showRoom);
+
+// R1: start "Current time" from the real clock (local time). Only the page reads the clock;
+// the rules still get "now" as an input, and the user can still change the field.
+function clockTime(date) { return formatTime(date.getHours() * 60 + date.getMinutes()); }
+$('now').value = clockTime(new Date());
 showRoom();
