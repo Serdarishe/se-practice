@@ -69,5 +69,5 @@ There is no lint script yet. Do not add one without asking (it is a dependency c
 - **Never deploy to production**: no Netlify, Vercel, GitHub Pages, `--prod` or publish. A human decides releases.
 - **Never run destructive commands**: no `rm -rf`, `git reset --hard`, `git push --force`, `git clean`, deleting branches or history.
 - **Never change dependencies without review**: no `npm install <pkg>`, `npm update`, `npm audit fix` or edits to `package.json` / `package-lock.json` unless a human approved it first.
-- Do not commit `node_modules/` or `dist/`.
+- Do not commit `node_modules/`, `dist/` or `.env`: they are in `.gitignore`, never force them in with `git add -f`.
 - Do not merge or approve your own pull request: a human reviews every change before merge.
