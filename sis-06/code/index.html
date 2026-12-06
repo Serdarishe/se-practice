@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Event Seats</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+    .sub { margin-top: 0; color: #57606a; }
+    form { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 0.75rem; align-items: center; margin: 1.25rem 0; }
+    input { font: inherit; padding: 0.35rem 0.5rem; }
+    .buttons { grid-column: 2; display: flex; gap: 0.5rem; }
+    button { font: inherit; padding: 0.35rem 0.9rem; cursor: pointer; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.75rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    #out-status[data-status="reserved"] { color: #1a7f37; }
+    #out-status[data-status="rejected"] { color: #cf222e; }
+    #seats-left { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Campus Event Seats</h1>
+  <p class="sub"><span id="event-name"></span> - capacity <span id="capacity"></span> seats (fictional data)</p>
+
+  <form id="reserve-form" autocomplete="off" novalidate onsubmit="return false">
+    <label for="student-id">Student ID</label>
+    <input id="student-id" name="studentId" type="text" placeholder="S123">
+    <label for="seats">Seats (1-4)</label>
+    <input id="seats" name="seats" type="text" inputmode="numeric" placeholder="1">
+    <div class="buttons">
+      <button type="submit">Reserve</button>
+      <button type="button" id="reset-button">Reset</button>
+    </div>
+  </form>
+
+  <dl aria-live="polite">
+    <dt>Status</dt><dd id="out-status"></dd>
+    <dt>Code</dt><dd id="out-code"></dd>
+    <dt>Message</dt><dd id="out-message">The page script did not load, so nothing can be reserved. Start it with "py -m http.server 8000" in the code folder and open http://localhost:8000/.</dd>
+    <dt>Seats left</dt><dd id="seats-left"></dd>
+  </dl>
+
+  <h2>Reservations</h2>
+  <ul id="reservation-list"></ul>
+
+  <script type="module" src="src/ui.js"></script>
+</body>
+</html>
