@@ -80,9 +80,12 @@ it) or `assumption` (not yet shown).
 
 | # | Weakness or missing check | Evidence | Kind |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | No lint or type check: nothing catches an unused variable or a typo before the tests | `npm run lint` → `npm error Missing script: "lint"`; `package.json` has only `dev`, `build`, `preview`, `test` | fact |
+| 2 | No `.gitignore`: installed or built files can be committed by mistake | `ls -a` in project/ and the repo root show no `.gitignore`; after `npm ci`, `git status --short` shows `?? node_modules/` | fact |
+| 3 | The page never uses the real clock: "Current time" is fixed to 09:00 | `index.html` line 50 `value="09:00"`; at 17:42 the page said "Available - Room A-101 is available 11:30-12:30." | fact |
+| 4 | Dev dependency with known vulnerabilities | `npm audit` → `3 vulnerabilities (1 moderate, 2 critical)` in vitest 3.2.7 (`@vitest/mocker`, `tinypool`) | fact |
+| 5 | `src/explain.js` (204 lines) is not used by the page, only by its own tests | `grep -rn "explain" src/main.js index.html` finds nothing; only `src/explain.test.js` imports it | fact |
+| 6 | No CI: nothing runs `npm test` on a push | there is no `.github/workflows` folder in the repository | fact |
 
 ### 2.5 Acceptance criteria
 
@@ -90,9 +93,11 @@ Three to five things that must still be true after every change, and how you che
 
 | ID | Must remain true | How I check it (a test, a command, a step) |
 | --- | --- | --- |
-| AC1 | | |
-| AC2 | | |
-| AC3 | | |
+| AC1 | All existing tests pass | `npm test` → all test files pass (52 at the baseline) |
+| AC2 | 11:30 for 60 min with now 09:00 is `available`, "Room A-101 is available 11:30-12:30." | test `T1` in `src/availability.test.js` |
+| AC3 | Touching a booking is allowed, overlapping is not | tests `T7` (13:00 + 60 → available) and `T2` (10:30 + 60 → overlap) |
+| AC4 | A check never changes the bookings B1 and B2 | test `T8` in `src/availability.test.js`; `FIXED_BOOKINGS` is frozen |
+| AC5 | The page builds and shows results only with `textContent` | `npm run build` passes; `grep -c innerHTML src/main.js index.html` gives 0 |
 
 ---
 
@@ -128,22 +133,62 @@ Where each topic is in the file (the heading, or the line).
 
 <!-- One problem: the file and lines, and why it makes the code harder to change. Write below this line -->
 
+The way a reason becomes text is spread over files as conditionals. `src/booking.js` lines 22-28 map a rule to a code (`REASON_BY_RULE`), `src/availability.js` lines 25-38 turn the code into a message with a `switch` (`messageFor`), and the overlap case calls `checkBooking` a second time to find the booking. The number 120 is also written in `booking.js` line 12, `availability.js` line 29 and `validation.js` line 54. To add a seventh rule I would have to edit three files and keep their order the same by hand.
+
 ### 4.2 The pattern I evaluated
 
 <!-- Strategy, Adapter, or another you can name; what it would change for this problem. Write below this line -->
 
+Strategy: one object per rule, for example `{ code: 'too_long', test(request), message(request) }`, kept in an ordered list. `checkBooking` would loop over the list and stop at the first rule that fails, and `messageFor` would ask the same object for its text. That puts each rule, its code and its message in one place, so a new rule is one new object instead of edits in three files.
+
 ### 4.3 My decision, before and after
 
-**Decision:** applied / not warranted
+**Decision:** not warranted
 
 <!-- Why, and the structure before and after (functions, modules, or a diagram in a code block). Write below this line -->
+
+The contract fixes six reason codes in a fixed order, and each branch is one line. A Strategy list would add a layer and change `checkBooking`, which 26 tests in `booking.test.js` and 15 in `availability.test.js` depend on, only to make a change easier that the contract does not plan. It would make the code longer, not simpler. The real cost here is the repeated 120 (risk R3), and a shared constant fixes that without a pattern. So I keep the structure as it is:
+
+    before = after (no refactoring)
+    main.js -> availability.js: checkAvailability()
+                 -> validation.js: validateRequest()          rule 1  invalid_time
+                 -> booking.js: availabilityReason()
+                      -> checkBooking()                       rules 2-5 in order
+                 -> messageFor(reasonCode)                    switch, one line per code
 
 ### 4.4 The acceptance criteria still hold
 
 The real output of the same checks, run after the decision:
 
 ```text
-(paste here)
+$ npm test
+
+> smart-campus-availability@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /home/claude/se-practice/sis-05/project
+
+ ✓ src/booking.test.js (26 tests) 7ms
+ ✓ src/explain.test.js (11 tests) 111ms
+ ✓ src/availability.test.js (15 tests) 6ms
+
+ Test Files  3 passed (3)
+      Tests  52 passed (52)
+   Start at  17:42:27
+   Duration  812ms (transform 99ms, setup 0ms, collect 110ms, tests 124ms, environment 0ms, prepare 162ms)
+
+$ npm run build
+transforming...
+✓ 7 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                3.61 kB │ gzip: 1.47 kB
+dist/assets/index-o1c_lWBh.js  4.19 kB │ gzip: 1.81 kB
+✓ built in 108ms
+$ grep -c innerHTML src/main.js index.html
+src/main.js:0
+index.html:0
 ```
 
 ---
