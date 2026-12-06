@@ -1,4 +1,5 @@
-// T1-T10 from report.md section 5. Every case starts from the fixed data (6 seats left).
+// T1-T10 from report.md section 5, and the F1 rule-order tests (finding 1 in report.md 6.2).
+// Every case starts from the fixed data (6 seats left).
 // Seats are passed as strings, the way the form on the page sends them.
 
 import { test } from "node:test";
@@ -88,4 +89,21 @@ test("T9 boundary: S207, 4 then S209, 2 (exactly the seats left) - 2nd reserved,
 test("T10 error: S101, 1 (in the fixed data) is duplicate, 6 left", () => {
   const start = createInitialState();
   assertRejected(start, reserve(start, "S101", "1"), "duplicate", "S101 already has a reservation. Nothing was reserved.", 6);
+});
+
+// Finding 1 of the review (report.md 6.2): when two rules apply at once, the first one in the
+// contract's order must win (invalid_id -> invalid_seats -> duplicate -> not_enough).
+test("F1 rule order: empty ID and 9 seats is invalid_id, not invalid_seats", () => {
+  const start = createInitialState();
+  assertRejected(start, reserve(start, "", "9"), "invalid_id", "Enter a student ID like S123.", 6);
+});
+
+test("F1 rule order: S101 (already reserved) and 5 seats is invalid_seats, not duplicate", () => {
+  const start = createInitialState();
+  assertRejected(start, reserve(start, "S101", "5"), "invalid_seats", "Choose 1 to 4 seats.", 6);
+});
+
+test("F1 rule order: S101 asking 4 seats when 2 are left is duplicate, not not_enough", () => {
+  const first = reserve(createInitialState(), "S207", "4");
+  assertRejected(first.state, reserve(first.state, "S101", "4"), "duplicate", "S101 already has a reservation. Nothing was reserved.", 2);
 });
