@@ -80,21 +80,32 @@ The file in `code/` for each part (add the function name if you like: `code/logi
 
 | Part | File in `code/` | What it does |
 | --- | --- | --- |
-| Input validation | | |
-| Core logic | | |
-| User-facing output | | |
+| Input validation | `code/src/validation.js`: `parseStudentId`, `parseSeats` | trims the ID and accepts only S + 3 digits; accepts seats only as a whole number 1-4 (a number, or digits in a string); returns the clean value or `null`, no state and no messages |
+| Core logic | `code/src/reservations.js`: `reserve`, `seatsLeft`, `createInitialState` | holds the fixed data (capacity 20, S101-S104), applies the rules in order (invalid_id, invalid_seats, duplicate, not_enough, reserved) and returns `{ state, result }`; pure, a rejection returns the same frozen state |
+| User-facing output | `code/src/ui.js` and `code/index.html` | the form (Student ID, Seats, Reserve, Reset), and the status, code, message, seats left and the reservation list, all written with `textContent` |
 
 ### 3.2 Build and run
 
 The commands, exactly as in `code/README.md`:
 
 ```text
-(paste here)
+# run the tests (T1-T10)
+node --test
+
+# start the page (Linux / macOS)
+python -m http.server 8000
+
+# start the page (Windows)
+py -m http.server 8000
 ```
+
+All commands are run from the `code/` folder, then open http://localhost:8000/. There is nothing to install.
 
 ### 3.3 Demonstration
 
 <!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+
+`evidence/code-T7-duplicate.png`: the page after T7 - S206 sent twice; the second answer is red "rejected", code `duplicate`, "S206 already has a reservation. Nothing was reserved.", seats left 5, and the list shows S206 only once. `evidence/code-T8-not-enough.png`: after T8 - S207 took 4 seats, S208 asked for 4 and got `not_enough`, "Not enough seats: only 2 left. Nothing was reserved.", seats left 2. Both were taken with Chromium on my local server (`python3 -m http.server`), 1000px wide.
 
 ### 3.4 AI prompts, edits and my own decisions
 
@@ -103,9 +114,11 @@ The commands, exactly as in `code/README.md`:
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | prompt | gave a Claude Code subagent the contract (report §2.2, §2.3 and §5) and asked for plain JS with no dependencies, three separate files for validation, logic and output, `textContent` only, a Reset button, `node --test` cases T1-T10 with my expected values, and real test output (full prompt in §11.1) | so both versions are built from the same contract and nothing else, and so there is nothing to install or audit |
+| 2 | edit | the assistant renamed the Reset button id from `reset` to `reset-button` after its own browser check: `id="reset"` inside the form hid `form.reset()`, so Reset threw "form.reset is not a function" | without it the old message stayed on screen after Reset, so the next test case would start from a wrong-looking page |
+| 3 | decision | I kept the seats field as a text input, not `type="number"` | with a number input the browser sends an empty value for "two", so T6 could not test what the user typed; the validation in `validation.js` decides instead |
+| 4 | decision | I accepted its choice that the ID needs a capital S (`s201` is `invalid_id`) and that only spaces around the ID are trimmed | the contract says "the letter S"; the spreadsheet uses the same exact check (`EXACT(LEFT(id,1),"S")`), so both versions agree |
+| 5 | decision | I did not keep the assistant's Playwright script in the repo; I ran my own page check for T1-T10 and the hostile inputs (output in §5 and §7.3) | the brief does not require automated UI tests, and a script in /tmp is not evidence I can show; my own run is |
 
 ---
 
@@ -155,16 +168,16 @@ Every case starts from the fixed data (capacity 20, S101-S104 reserved, 6 seats 
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | S201, 2 | `reserved`, "Reserved: S201, 2 seat(s). Seats left: 4." | | | | |
-| T2 | boundary | S202, 4 (the largest allowed) | `reserved`, "Reserved: S202, 4 seat(s). Seats left: 2." | | | | |
-| T3 | boundary | S203, 5 (one past the largest) | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | | | | |
-| T4 | boundary | S204, 0 (one below the smallest) | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | | | | |
-| T5 | invalid | (empty ID), 2 | `invalid_id`, "Enter a student ID like S123.", seats left 6 | | | | |
-| T6 | invalid | S205, "two" | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | | | | |
-| T7 | repeated | S206, 1 and then the same S206, 1 again | 1st `reserved`, seats left 5; 2nd `duplicate`, "S206 already has a reservation. Nothing was reserved.", seats left 5 | | | | |
-| T8 | error | S207, 4 and then S208, 4 | 1st `reserved` (2 left); 2nd `not_enough`, "Not enough seats: only 2 left. Nothing was reserved.", seats left 2 | | | | |
-| T9 | boundary | S207, 4 and then S209, 2 (exactly the seats left) | 2nd `reserved`, "Reserved: S209, 2 seat(s). Seats left: 0." | | | | |
-| T10 | error | S101, 1 (S101 is in the fixed data) | `duplicate`, "S101 already has a reservation. Nothing was reserved.", seats left 6 | | | | |
+| T1 | normal | S201, 2 | `reserved`, "Reserved: S201, 2 seat(s). Seats left: 4." | `reserved`, "Reserved: S201, 2 seat(s). Seats left: 4.", seats left 4 | PASS | | |
+| T2 | boundary | S202, 4 (the largest allowed) | `reserved`, "Reserved: S202, 4 seat(s). Seats left: 2." | `reserved`, "Reserved: S202, 4 seat(s). Seats left: 2.", seats left 2 | PASS | | |
+| T3 | boundary | S203, 5 (one past the largest) | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | PASS | | |
+| T4 | boundary | S204, 0 (one below the smallest) | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | PASS | | |
+| T5 | invalid | (empty ID), 2 | `invalid_id`, "Enter a student ID like S123.", seats left 6 | `invalid_id`, "Enter a student ID like S123.", seats left 6 | PASS | | |
+| T6 | invalid | S205, "two" | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | PASS | | |
+| T7 | repeated | S206, 1 and then the same S206, 1 again | 1st `reserved`, seats left 5; 2nd `duplicate`, "S206 already has a reservation. Nothing was reserved.", seats left 5 | 1st `reserved`, seats left 5; 2nd `duplicate`, "S206 already has a reservation. Nothing was reserved.", seats left 5 (code-T7-duplicate.png) | PASS | | |
+| T8 | error | S207, 4 and then S208, 4 | 1st `reserved` (2 left); 2nd `not_enough`, "Not enough seats: only 2 left. Nothing was reserved.", seats left 2 | 1st `reserved`, 2 left; 2nd `not_enough`, "Not enough seats: only 2 left. Nothing was reserved.", seats left 2 (code-T8-not-enough.png) | PASS | | |
+| T9 | boundary | S207, 4 and then S209, 2 (exactly the seats left) | 2nd `reserved`, "Reserved: S209, 2 seat(s). Seats left: 0." | 1st `reserved`, 2 left; 2nd `reserved`, "Reserved: S209, 2 seat(s). Seats left: 0.", seats left 0 | PASS | | |
+| T10 | error | S101, 1 (S101 is in the fixed data) | `duplicate`, "S101 already has a reservation. Nothing was reserved.", seats left 6 | `duplicate`, "S101 already has a reservation. Nothing was reserved.", seats left 6 | PASS | | |
 
 ---
 
