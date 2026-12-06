@@ -310,11 +310,16 @@ At least **five**, across at least **three** categories: `correctness`, `maintai
 
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | No `.gitignore`, so node_modules, dist, .env can be committed | agent operations | `ls -a` in project/ and repo root; `npm ci` then `git status --short` | confirmed | no `.gitignore` anywhere; `git status` showed `?? node_modules/` |
+| 2 | explain.js rejects an end of 24:00 and has the old meaning of invalid_time | correctness | ran `explainAvailability({start:'22:00', end:'24:00', isAvailable:true, reasonCode:'available'}, mockAdapter)` | confirmed | `{"ok":false,"error":"end must be a time as \"HH:MM\"."}`; not live, the page does not import explain.js |
+| 3 | Risk-ID test names clash with existing tests R1-R7 | maintainability | `grep -n "test('R" src/*.test.js` | confirmed | R1-R7 in `availability.test.js` lines 64-90 and a second R5 in `booking.test.js` line 155; I put the new risk tests in a new file `src/risks.test.js` |
+| 4 | Tests point to documents not in project/ ("README 3.3", lab-report.md) | maintainability | `head -2 src/availability.test.js`; opened `project/README.md` | confirmed | the test says "Expected values come from README 3.3 and 3.5"; project/README.md has no numbered sections and there is no lab-report.md in project/ |
+| 5 | The 120-minute limit is copied in many places | maintainability | `grep -n "120" src/*.js index.html` without tests | confirmed | 10 lines, e.g. `booking.js:12`, `availability.js:29`, `validation.js:54`, `index.html:54` |
+| 6 | Node 20 is end-of-life and nothing enforces the Node version | dependency | `grep -c engines package.json`; `node --version` | plausible | no `engines` field (0) and docs say "Node.js 20 or newer"; I did not check the EOL date myself |
+| 7 | A booking that ends at 24:00 makes checkAvailability throw, and main.js does not catch it | correctness | ran `checkAvailability` with bookings `[{start:'23:00', end:'24:00'}]`; read `main.js` lines 28-38 | confirmed | `THROWS TypeError: Every booking needs a start and an end as "HH:MM".`; no try/catch in main.js. The user cannot cause it with the fixed data |
+| 8 | "Current time" is fixed to 09:00, so past times show Available | correctness | Playwright on the dev page at the real time | confirmed | real clock 17:42, `#now` 09:00, page said "Available - Room A-101 is available 11:30-12:30." |
+| 9 | AGENTS.md does not forbid `npm run dev -- --host` or say who may push | agent operations | read `AGENTS.md` Safe commands and Forbidden actions; `grep -c -- "--host\|git push" AGENTS.md` | confirmed | 1 match, only `git push --force`; `--host`, plain `git push` and `git commit` are not mentioned |
+| 10 | "1e2" is accepted by the browser but rejected by the page | correctness | typed `1e2` in the Duration field (Playwright); `checkAvailability` with "1e2" and 100 | confirmed | field value "1e2", page: `invalid_time` "Enter a duration from 1 to 120 minutes."; the number 100 gives available 11:30-13:10 |
 
 ---
 
@@ -327,18 +332,20 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 | | | | | | | | | | | |
-| R2 | | | | | | | | | | | |
-| R3 | | | | | | | | | | | |
-| R4 | | | | | | | | | | | |
-| R5 | | | | | | | | | | | |
+| R1 | correctness | "Current time" is a fixed 09:00 → a student checks in the afternoon without changing it → the page says a past time is Available and the student goes to a room for a slot that has passed | `index.html` (line 50), `src/main.js` | finding 8: at 17:42 the page said "Available ... 11:30-12:30" | confirmed | 3 | 2 | 6 | fill "Current time" with the real clock on load in `main.js`; the field stays editable and the rules stay pure | Serdar | test `R1` in `src/risks.test.js` fails first; on the page `#now` equals the clock |
+| R2 | agent operations | no `.gitignore` → I or an agent runs `git add -A` after `npm ci` or `npm run build` → node_modules (thousands of files), dist or a future .env are committed and need a history rewrite, which AGENTS.md forbids | missing: .gitignore | finding 1: `git status --short` showed `?? node_modules/` after `npm ci` | confirmed | 2 | 3 | 6 | add `project/.gitignore` with node_modules/, dist/, .env, .env.* | Serdar | test `R2` fails first; `git status --short` no longer lists node_modules |
+| R3 | maintainability | the 120 limit and its message are copied in 10 lines → someone changes the limit in one place → the page says "at most 120" while the rule rejects something else | `src/booking.js`, `src/availability.js`, `src/validation.js`, `index.html` | finding 5: grep shows 10 lines | confirmed | 2 | 2 | 4 | one exported `MAX_DURATION` constant used by the rule and the messages | Serdar | grep for 120 shows only the constant; `npm test` passes |
+| R4 | dependency | vitest 3.2.7 has known advisories → an attacker-controlled mock or worker option during tests → code runs on my machine | `package-lock.json` | `npm audit`: 3 vulnerabilities (1 moderate, 2 critical) | confirmed | 1 | 3 | 3 | reviewed upgrade to vitest 5 in its own PR (breaking) | Serdar | `npm audit` shows 0; `npm test` still passes |
+| R5 | correctness | a booking that ends at 24:00 cannot be written as data → `toMinutes` throws and `main.js` has no try/catch → the page keeps the old answer with no error | `src/availability.js` (line 21), `src/main.js` | finding 7: `TypeError: Every booking needs a start and an end` | confirmed | 1 | 2 | 2 | accept "24:00" as an end, and catch errors in main.js to show a message | Serdar | a test with a 23:00-24:00 booking |
+| R6 | maintainability | `src/explain.js` keeps an old copy of the contract → someone connects it to the page again → wrong or missing explanations (24:00 rejected) | `src/explain.js` | finding 2: explainAvailability rejects end 24:00 | confirmed | 1 | 2 | 2 | remove it or update it to the start + duration contract before it is used | Serdar | its tests pass with 24:00; or the file is gone and `npm test` passes |
+| R7 | dependency | no `engines` field and the docs say Node 20 → someone runs it on an end-of-life Node → no security fixes, no warning | missing: engines field in package.json | finding 6: `grep -c engines package.json` gives 0 | plausible | 2 | 1 | 2 | add `"engines": { "node": ">=22" }` and update the docs | Serdar | `npm ci` on Node 20 shows an engine warning |
 
 ### 6.2 The top two for action
 
 Two confirmed risks, highest score first, each with the evidence that justifies its score.
 
-1. **R?** —
-2. **R?** —
+1. **R1** - score 6 (3 × 2): likely, because every visit after 09:00 that leaves the field alone gets it, and I saw it at 17:42; moderate, because the student goes to the room for nothing, but nothing is booked or lost.
+2. **R2** - score 6 (2 × 3): possible, because it needs one `git add -A` after `npm ci`, and `git status` already lists node_modules; serious, because a committed .env key or thousands of files need a history rewrite.
 
 ---
 
@@ -350,26 +357,29 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 | Row | What | yes / no | Evidence |
 | --- | --- | --- | --- |
-| 1a | Tests, one command | | |
-| 1b | Lint or type check | | |
-| 1c | Build or run from a clean copy | | |
-| 1d | Pinned dependencies | | |
-| 2a | README accurate | | |
-| 2b | Reproducible setup | | |
-| 2c | `AGENTS.md` with safe commands and forbidden actions | | |
-| 3a | CI | | |
-| 3b | Logging an agent can read | | |
-| 3c | Security safeguards | | |
-| 3d | Review gate before merge | | |
+| 1a | Tests, one command| yes | `npm test` runs all 52 Vitest tests with one command (§2.3) |
+| 1b | Lint or type check| no | no lint or type check: `npm run lint` → `Missing script: "lint"`, no ESLint, no TypeScript |
+| 1c | Build or run from a clean copy| yes | `npm ci && npm run build` on a clean copy: `✓ built in 141ms` (§2.2) |
+| 1d | Pinned dependencies| yes | `package-lock.json` pins every version; `npm ci` installs exactly it |
+| 2a | README accurate| yes | `project/README.md` commands `npm ci`, `npm run dev`, `npm test`, `npm run build` all ran as written (§2.2) |
+| 2b | Reproducible setup| yes | README gives Node 20+, `npm ci`, `npm run dev` and the URL; it worked on a clean copy |
+| 2c | `AGENTS.md` with safe commands and forbidden actions| yes | `project/AGENTS.md`: `## Safe commands` and `## Forbidden actions` (§3.2) |
+| 3a | CI| no | no CI: no `.github/workflows` folder, nothing runs on a push |
+| 3b | Logging an agent can read| yes | Vitest prints each failing test with expected and received; Vite prints build errors; both readable by an agent in the terminal |
+| 3c | Security safeguards| no | no secret scanning and no automatic dependency audit; input validation exists in `src/validation.js`, `npm audit` only by hand |
+| 3d | Review gate before merge| yes | `AGENTS.md` `## Forbidden actions`: "Do not merge or approve your own pull request: a human reviews every change before merge" |
 
 ### 7.2 The level and the missing evidence
 
-**Level:** (0, 1, 2 or 3 — by the 80% rule)
+**Level:** 0
 
 **Missing evidence for the next level:**
 
 <!-- Name the rows and what would have to exist. -->
--
+- Level 1 has 3 of 4 rows (75%, less than 80%), so the project is Level 0, even though 2a-2c are yes.
+- 1b: a lint or type check that runs with one command, e.g. ESLint added after a reviewed dependency change, as `npm run lint`.
+- For Level 2 after that: nothing more, 2a-2c are already yes.
+- For Level 3: 3a a CI workflow that runs `npm ci`, `npm test` and `npm run build` on every push; 3c secret scanning and `npm audit` in CI.
 
 ---
 
@@ -442,14 +452,14 @@ Tests and checks I did not run, and why:
 
 | Safeguard | For this project |
 | --- | --- |
-| The task | |
-| Isolation (branch or worktree) | |
-| Allowed files | |
-| Commands | |
-| Time limit | |
-| Prohibited operations | |
-| Required artifacts | |
-| Human approval, failure and rollback | |
+| The task | fix R3: replace the 10 copies of 120 with one exported `MAX_DURATION` in `src/booking.js`, used by `availability.js`, `validation.js` and the messages; no behaviour change |
+| Isolation (branch or worktree) | its own git worktree on a new branch `agent/r3-max-duration` from `sis-05`, never on `sis-05` or `main` directly |
+| Allowed files | only `project/src/booking.js`, `project/src/availability.js`, `project/src/validation.js`, `project/index.html` and a new test in `project/src/risks.test.js`; not `package.json`, `package-lock.json`, `AGENTS.md` or other tests |
+| Commands | only the AGENTS.md safe commands: `npm ci`, `npm test`, `npx vitest run src/risks.test.js`, `npm run build`, `git status`, `git diff`; no network except `npm ci` |
+| Time limit | 30 minutes and at most 3 test runs that fail; after that it stops and reports instead of trying more changes |
+| Prohibited operations | the four AGENTS.md forbidden actions (secrets, deploys, destructive commands like `rm -rf` or `git push --force`, dependency changes) plus: no editing expected values in existing tests, no `--host`, no merge |
+| Required artifacts | a change summary, the full `git diff`, the real `npm test` output before and after, the `npm run build` result, `grep -n 120 src` after, and risk notes (what it did not check) |
+| Human approval, failure and rollback | I review the diff and the logs and approve the PR myself; if a test fails or a file outside the list changed, I reject it and delete the branch and worktree; after a merge, `git revert` of that one commit |
 
 ### 9.2 Release decision
 
