@@ -387,38 +387,217 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 ### 8.1 The first mitigation
 
-**Risk:** R?
+**Risk:** R1
 
 **What I changed, and what I rejected from the assistant's proposal:**
+
+I took the assistant's idea for `src/main.js`: on load the page writes the real local time into "Current time" with the existing `formatTime`, so the rules stay pure and get `now` as an input, and the user can still change the field. **Rejected:** its `index.html` change (removing `value="09:00"`), because `main.js` overwrites the value on load anyway and a smaller diff is easier to review. **Fixed its test:** it read `els.now.value`, but `main.js` never asks for the field at load, so the test failed with `TypeError: Cannot read properties of undefined` - the wrong reason. I changed it to read `document.getElementById('now').value`, so it fails exactly on "09:00 instead of 16:51". I also updated the `src/main.js` row in AGENTS.md so the architecture stays true. On the real page at 17:43 the field showed 17:43 and 11:30 became `past_time` ("Choose a start time later than now (17:43).").
 
 The test that fails before the fix (or why a test is not feasible):
 
 ```text
-(paste here)
+$ NO_COLOR=1 npx vitest run src/risks.test.js   (before the fix)
+
+ RUN  v3.2.7 /home/claude/se-practice/sis-05/project
+
+ ❯ src/risks.test.js (1 test | 1 failed) 50ms
+   × R1 the page fills "Current time" from the real clock (16:51), not a fixed 09:00 49ms
+     → expected '09:00' to be '16:51' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/risks.test.js > R1 the page fills "Current time" from the real clock (16:51), not a fixed 09:00
+AssertionError: expected '09:00' to be '16:51' // Object.is equality
+
+Expected: "16:51"
+Received: "09:00"
+
+ ❯ src/risks.test.js:22:48
+     20|   vi.resetModules();
+     21|   await import('./main.js');
+     22|   expect(document.getElementById('now').value).toBe('16:51'); // the f…
+       |                                                ^
+     23| });
+     24| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  17:43:29
+   Duration  269ms (transform 68ms, setup 0ms, collect 16ms, tests 50ms, environment 0ms, prepare 59ms)
 ```
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+$ git diff 296a15c d663592   (commit d663592: the R1 fix, its test and the AGENTS.md line)
+diff --git a/sis-05/project/AGENTS.md b/sis-05/project/AGENTS.md
+index d931e91..9889ea1 100644
+--- a/sis-05/project/AGENTS.md
++++ b/sis-05/project/AGENTS.md
+@@ -14,7 +14,7 @@ real room names, timetables, people or KBTU portal data.
+ | File | What it does |
+ | --- | --- |
+ | `index.html` | the page: the form (current time, start, duration, blocked) and the result box |
+-| `src/main.js` | UI only: reads the form, calls `checkAvailability`, shows the result with `textContent` |
++| `src/main.js` | UI only: fills "Current time" from the clock on load, reads the form, calls `checkAvailability`, shows the result with `textContent` |
+ | `src/availability.js` | `checkAvailability()`: the fixed data (A-101, bookings B1 10:00-11:00, B2 14:00-15:00) and the output `{ isAvailable, reasonCode, message }` |
+ | `src/validation.js` | `validateRequest()`: "HH:MM" and duration to minutes, rule 1 `invalid_time` |
+ | `src/booking.js` | `checkBooking()` / `availabilityReason()` / `canBook()`: rules 2-6 in order, the only place they are written |
+diff --git a/sis-05/project/src/main.js b/sis-05/project/src/main.js
+index d59ac86..b7252b4 100644
+--- a/sis-05/project/src/main.js
++++ b/sis-05/project/src/main.js
+@@ -1,6 +1,7 @@
+ // Week 12 - the UI display only. No booking rules here: the decision comes from availability.js,
+ // which uses validation.js (rule 1) and booking.js (rules 2-6). Everything is shown with textContent.
+ import { checkAvailability, ROOM_NAME, FIXED_BOOKINGS } from './availability.js';
++import { formatTime } from './validation.js';
+ 
+ const $ = id => document.getElementById(id);
+ 
+@@ -38,4 +39,9 @@ $('form').addEventListener('submit', event => {
+ });
+ 
+ $('blocked').addEventListener('change', showRoom);
++
++// R1: start "Current time" from the real clock (local time). Only the page reads the clock;
++// the rules still get "now" as an input, and the user can still change the field.
++function clockTime(date) { return formatTime(date.getHours() * 60 + date.getMinutes()); }
++$('now').value = clockTime(new Date());
+ showRoom();
+diff --git a/sis-05/project/src/risks.test.js b/sis-05/project/src/risks.test.js
+new file mode 100644
+index 0000000..d11ae36
+--- /dev/null
++++ b/sis-05/project/src/risks.test.js
+@@ -0,0 +1,23 @@
++// Tests for the risks in sis-05/report.md section 6. Names start with the risk ID.
++// They live in their own file because availability.test.js already has tests named R1-R7.
++import { test, expect, vi, afterEach } from 'vitest';
++
++afterEach(() => { vi.useRealTimers(); delete globalThis.document; });
++
++// A tiny stand-in for the page: only what main.js touches. "now" starts as the HTML value 09:00.
++function fakePage() {
++  const els = {};
++  const el = value => ({ value, textContent: '', className: '', hidden: false, checked: false,
++    addEventListener() {}, replaceChildren() {} });
++  globalThis.document = { getElementById: id => (els[id] ??= el(id === 'now' ? '09:00' : '')), createElement: () => el('') };
++  return els;
++}
++
++test('R1 the page fills "Current time" from the real clock (16:51), not a fixed 09:00', async () => {
++  vi.useFakeTimers({ toFake: ['Date'] });          // only Date, so module loading is not affected
++  vi.setSystemTime(new Date(2026, 11, 2, 16, 51)); // local time, so the time zone does not matter
++  fakePage();
++  vi.resetModules();
++  await import('./main.js');
++  expect(document.getElementById('now').value).toBe('16:51'); // the field as the page leaves it after loading
++});
 ```
 
 ### 8.2 The second mitigation
 
-**Risk:** R?
+**Risk:** R2
 
 **What I changed, and what I rejected from the assistant's proposal:**
+
+I took the assistant's `.gitignore` (node_modules/, dist/, .env, .env.*) and its test with `git check-ignore`, which also checks that `src/main.js`, `index.html` and `package-lock.json` are NOT ignored, so a too-wide pattern would fail. **Rejected:** nothing in the content, but I did not take its hint to apply the diff with `git apply`; I made the 4-line file by hand. I also updated the AGENTS.md line about node_modules so an agent knows they are ignored and must not be forced in. I checked that `git config core.excludesfile` is empty, so the test could not pass before the fix because of a global ignore. After the fix `git status --short sis-05` no longer lists `node_modules/`.
 
 The test that fails before the fix (or why a test is not feasible):
 
 ```text
-(paste here)
+$ NO_COLOR=1 npx vitest run src/risks.test.js -t R2   (before the fix)
+
+ RUN  v3.2.7 /home/claude/se-practice/sis-05/project
+
+ ❯ src/risks.test.js (2 tests | 1 failed | 1 skipped) 15ms
+   ↓ R1 the page fills "Current time" from the real clock (16:51), not a fixed 09:00
+   × R2 git ignores node_modules/, dist/ and .env files, but not the source 14ms
+     → node_modules/vite/package.json: expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/risks.test.js > R2 git ignores node_modules/, dist/ and .env files, but not the source
+AssertionError: node_modules/vite/package.json: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/risks.test.js:32:118
+     30| 
+     31| test('R2 git ignores node_modules/, dist/ and .env files, but not the …
+     32|   for (const p of ['node_modules/vite/package.json', 'dist/index.html'…
+       |                                                                                                                      ^
+     33|   for (const p of ['src/main.js', 'index.html', 'package-lock.json']) …
+     34| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  17:44:00
+   Duration  240ms (transform 52ms, setup 0ms, collect 16ms, tests 15ms, environment 0ms, prepare 70ms)
 ```
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+$ git diff d663592 f4fc23b   (commit f4fc23b: the R2 fix, its test and the AGENTS.md line)
+diff --git a/sis-05/project/.gitignore b/sis-05/project/.gitignore
+new file mode 100644
+index 0000000..d505461
+--- /dev/null
++++ b/sis-05/project/.gitignore
+@@ -0,0 +1,4 @@
++node_modules/
++dist/
++.env
++.env.*
+diff --git a/sis-05/project/AGENTS.md b/sis-05/project/AGENTS.md
+index 9889ea1..0254e6e 100644
+--- a/sis-05/project/AGENTS.md
++++ b/sis-05/project/AGENTS.md
+@@ -69,5 +69,5 @@ There is no lint script yet. Do not add one without asking (it is a dependency c
+ - **Never deploy to production**: no Netlify, Vercel, GitHub Pages, `--prod` or publish. A human decides releases.
+ - **Never run destructive commands**: no `rm -rf`, `git reset --hard`, `git push --force`, `git clean`, deleting branches or history.
+ - **Never change dependencies without review**: no `npm install <pkg>`, `npm update`, `npm audit fix` or edits to `package.json` / `package-lock.json` unless a human approved it first.
+-- Do not commit `node_modules/` or `dist/`.
++- Do not commit `node_modules/`, `dist/` or `.env`: they are in `.gitignore`, never force them in with `git add -f`.
+ - Do not merge or approve your own pull request: a human reviews every change before merge.
+diff --git a/sis-05/project/src/risks.test.js b/sis-05/project/src/risks.test.js
+index d11ae36..15e8616 100644
+--- a/sis-05/project/src/risks.test.js
++++ b/sis-05/project/src/risks.test.js
+@@ -1,6 +1,8 @@
+ // Tests for the risks in sis-05/report.md section 6. Names start with the risk ID.
+ // They live in their own file because availability.test.js already has tests named R1-R7.
+ import { test, expect, vi, afterEach } from 'vitest';
++import { spawnSync } from 'node:child_process';
++import { fileURLToPath } from 'node:url';
+ 
+ afterEach(() => { vi.useRealTimers(); delete globalThis.document; });
+ 
+@@ -21,3 +23,12 @@ test('R1 the page fills "Current time" from the real clock (16:51), not a fixed
+   await import('./main.js');
+   expect(document.getElementById('now').value).toBe('16:51'); // the field as the page leaves it after loading
+ });
++
++const PROJECT = fileURLToPath(new URL('..', import.meta.url));
++// true when git would ignore the path (check-ignore exits 0), false when "git add -A" would take it.
++const ignored = path => spawnSync('git', ['check-ignore', '-q', path], { cwd: PROJECT }).status === 0;
++
++test('R2 git ignores node_modules/, dist/ and .env files, but not the source', () => {
++  for (const p of ['node_modules/vite/package.json', 'dist/index.html', '.env', '.env.local']) expect(ignored(p), p).toBe(true);
++  for (const p of ['src/main.js', 'index.html', 'package-lock.json']) expect(ignored(p), p).toBe(false);
++});
 ```
 
 ### 8.3 The final checks
@@ -426,23 +605,68 @@ The diff (`git diff`):
 The real output of the final test run (and any other check you ran):
 
 ```text
-(paste here)
+$ NO_COLOR=1 npm test
+
+> smart-campus-availability@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /home/claude/se-practice/sis-05/project
+
+ ✓ src/explain.test.js (11 tests) 112ms
+ ✓ src/risks.test.js (2 tests) 58ms
+ ✓ src/booking.test.js (26 tests) 8ms
+ ✓ src/availability.test.js (15 tests) 7ms
+
+ Test Files  4 passed (4)
+      Tests  54 passed (54)
+   Start at  17:44:06
+   Duration  1.12s (transform 115ms, setup 0ms, collect 145ms, tests 184ms, environment 1ms, prepare 235ms)
+
+$ npm run build
+transforming...
+✓ 7 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                3.61 kB │ gzip: 1.47 kB
+dist/assets/index-CXm0CUwQ.js  4.27 kB │ gzip: 1.85 kB
+✓ built in 144ms
+$ npm audit | tail -4
+3 vulnerabilities (1 moderate, 2 critical)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+$ grep -c innerHTML src/main.js index.html
+src/main.js:0
+index.html:0
+$ git status --short ..   (with node_modules/ and dist/ on disk)
+(empty)
 ```
 
 Tests and checks I did not run, and why:
 
 <!-- Write below this line. "None" only if it is true. -->
 
+- Lint and type check: not run, they do not exist (row 1b).
+- CI: there is none, so nothing ran on a push (row 3a).
+- No browser test in the repo: I checked the page with a Playwright script in my session (R1 at 17:43), it is not a committed test.
+- Phone width: not checked again after the R1 change; only `main.js` changed, not the layout.
+- Node 20: not run, only Node v22 (R7 stays plausible).
+- The R2 test was not run outside a git checkout: there `git check-ignore` exits 128 and the test would fail.
+- No re-check of explain.js beyond the one run in finding 2 (R6 unchanged).
+
 ### 8.4 Updated scores and what remains
 
 | ID | L before | I before | Score before | L after | I after | Score after | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
-| | | | | | | | |
+| R1 | 3 | 2 | 6 | 1 | 2 | 2 | test `R1` failed before (`expected '09:00' to be '16:51'`) and passes after; on the page at 17:43 the field showed 17:43. L goes to 1: only a page left open for hours, or a student who types an old time, gets a past slot now. I stays 2 |
+| R2 | 2 | 3 | 6 | 1 | 3 | 3 | test `R2` failed before (`node_modules/vite/package.json: expected false to be true`) and passes after; `git status --short` with node_modules/ and dist/ on disk is empty. L goes to 1: `git add -A` no longer takes them; `git add -f` still can. I stays 3 |
 
 **Remaining limitations and trade-offs:**
 
 <!-- Write below this line -->
+
+R1: the field is filled once when the page loads; it does not tick, so a tab left open from 09:00 to 15:00 still sends 09:00, and the user can type any time. I kept it editable on purpose, because the contract makes "now" an input and the tests need 09:00. R2: `.gitignore` covers only `project/`, not the whole repository, and `git add -f` or a file named differently (for example `secrets.json`) still gets in; there is no secret scanning (row 3c). The R2 test depends on git being installed. R3-R7 are not fixed: R4 (vitest advisories, 3) needs a breaking upgrade in its own reviewed PR.
 
 ---
 
@@ -463,13 +687,15 @@ Tests and checks I did not run, and why:
 
 ### 9.2 Release decision
 
-**Decision:** GO / CONDITIONAL / NO-GO
+**Decision:** CONDITIONAL
 
 <!-- Keep one word above. GO is not allowed while any confirmed risk still scores 6 or more.
      Then 80-150 words: the test evidence, the register, the readiness level. Name at least two
      risk IDs. -->
 
 <!-- Write your justification below this line -->
+
+After fixing R1 and R2, their risk scores decreased to 2 and 3, and the highest remaining risk is R3 with a score of 4. All 54 tests passed, the build was successful, and no risks reached the critical threshold of 6. However, the project is still at readiness Level 0, has no linting or CI, and contains three vulnerabilities in Vitest (R4). Therefore, I recommend a conditional release, with the requirement to update Vitest, introduce linting, and configure CI.
 
 ---
 
@@ -487,6 +713,14 @@ Tests and checks I did not run, and why:
 
 <!-- Write your reflection below this line -->
 
+During this practice, I used Claude Code with the model claude-opus-5-5 to review the project, identify potential risks, and suggest improvements. The AI received access to the project files, source code, tests, configuration files, and AGENTS.md. This helped it understand the project structure and work with the existing development commands.
+
+One useful finding was that the current time was hardcoded to 09:00. Because of this, the application showed the 11:30 slot as available even when the actual time was 16:51. However, the first test generated by AI failed because of a TypeError instead of the actual time-related issue, so I had to correct the test.
+
+I personally checked the test results, build status, and Git changes instead of relying only on the AI responses. The R1 test failed before the fix and passed after it, confirming that the issue was resolved. I also checked that node_modules was no longer shown in git status after fixing R2. These results helped me reduce the risk scores and make the release decision.
+
+AGENTS.md was useful because the AI already knew which commands to execute and how to work with the project. However, it did not include restrictions on using --host or executing git push without permission. In the future, I would add clearer security rules, introduce linting and CI, update vulnerable dependencies, and continue manually checking AI-generated changes.
+
 ---
 
 ## 11. AI evidence appendix
@@ -497,37 +731,37 @@ At least **three** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | Claude Code, a read-only Plan subagent (no Edit or Write tools), 2026-12-02 16:49 |
+| Exact model | claude-opus-5-5 |
+| Prompt (summary) | read project/AGENTS.md and all files; READ-ONLY, do not modify or create files, do not run tests or invent results; propose 8-10 risks in the five categories with file, line, why and how I can check (full prompt in §5.1) |
+| Output I used | its 10 findings as candidates for §5.2; findings 1, 5 and 8 became R2, R3 and R1 in the register |
+| Problems I found in it | none of it was run by the assistant, so every item was only a candidate. It guessed the browser lets "1e2" through (true when I typed it) and that Node 20 is end-of-life (I did not check the date, so plausible). It reported test-name clashes that are real but not a risk to users |
+| Changes I made | I did not take its categories as they were: it called finding 1 "agent operations / security", I chose agent operations; I added my own verification column and labels |
+| How I verified it | each finding by a command or a run: `git status` after `npm ci`, node one-liners for explain.js and a 24:00 booking, grep for 120 and R-test names, Playwright on the page (09:00 default at 17:42); `git status --short sis-05` was empty after the review |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | Claude Code, a read-only Plan subagent, 2026-12-02 17:28 |
+| Exact model | claude-opus-5-5 |
+| Prompt (summary) | propose minimal patches as text (no file changes) for R1 (Current time fixed to 09:00) and R2 (no .gitignore), each with a Vitest test named with the risk ID that fails before the fix, in a new file because R1-R7 test names already exist |
+| Output I used | the `clockTime` + `formatTime` change in `src/main.js`, the fake-document R1 test, the 4-line `.gitignore` and the `git check-ignore` R2 test |
+| Problems I found in it | its R1 test read `els.now`, which `main.js` never creates at load, so it failed with a TypeError instead of the real reason; its `index.html` change was not needed; it said it had not run anything, which was true |
+| Changes I made | I rewrote the R1 assertion to read `document.getElementById('now').value`, rejected the `index.html` hunk, wrote the files by hand instead of `git apply`, and added one AGENTS.md line per fix |
+| How I verified it | ran each test before the fix (R1: `expected '09:00' to be '16:51'`, R2: `expected false to be true`) and after (pass); full `npm test` 54 passed; page check at 17:43; `git status` empty with node_modules/ and dist/ on disk |
 
 ### 11.3 Exchange 3
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | Claude Code, my main Claude session, 2026-12-02 16:47 (files rebuilt the same on 2026-12-06) |
+| Exact model | claude-opus-5-5 |
+| Prompt (summary) | rewrite project/AGENTS.md for the code as it is now (the old one described the Week 10 contract) with the seven topics, only commands that exist, and the four forbidden actions; also write a short project README |
+| Output I used | the new `project/AGENTS.md` and `project/README.md` (commit bd70eb8) |
+| Problems I found in it | the old file said "Edit any file in the project" and listed only booking.js; the first draft did not say who may push or forbid `npm run dev -- --host` (finding 9 of the review found that later) |
+| Changes I made | I kept the four forbidden actions word for word from the task, added "no lint script yet" so an agent does not invent `npm run lint`, and later added the R1 and R2 lines |
+| How I verified it | every safe command was run: `npm ci`, `npm test`, `npx vitest run src/availability.test.js`, `npm run build`, `npm run dev`, `npm audit`; the checker P3-P5 pass |
 
 ### 11.4 Checks I am keeping as FAIL or ERROR
 
@@ -535,4 +769,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | the last run was clean, 23/23 PASS |
