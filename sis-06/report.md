@@ -128,10 +128,10 @@ All commands are run from the `code/` folder, then open http://localhost:8000/. 
 
 | | |
 | --- | --- |
-| Platform | |
-| Plan (`free` and its name) | |
-| Built-in AI used? (`no` / `yes`: what it generated) | |
-| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+| Platform | Google Sheets (web), file "Campus Event Seats" with sheets Event, Reservations and Requests |
+| Plan (`free` and its name) | free Google account (personal, no Workspace, no paid plan) |
+| Built-in AI used? (`no` / `yes`: what it generated) | no - Gemini in Sheets was not used. The formulas were written by Claude (my main session, claude-opus-5-5) as an .xlsx from the same contract; I imported it and ran T1-T10 myself (see AI_USAGE.md and §11.3) |
+| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | `lowcode/Campus_Event_Seats.xlsx` - Файл → Скачать → Microsoft Excel after all tests: all three sheets and every formula |
 
 ### 4.2 Configuration
 
@@ -139,22 +139,29 @@ How each part of the contract (§2.3) is configured in the builder.
 
 | Part | How I configured it |
 | --- | --- |
-| Inputs | |
-| Rules | |
-| Outputs | |
-| Sample data | |
-| Expressions | |
+| Inputs | sheet Requests, one request per row: column A `studentId` (text) and column B `seats` (a number), the yellow cells; a new row is a new request, deleting A:B is the reset |
+| Rules | column C `code`, one formula per row in the contract order: invalid_id (G = TRIM(A) is not S + 3 digits) → invalid_seats (B is not a number, not whole, < 1 or > 4) → duplicate (ID in Reservations or in an earlier `reserved` row) → not_enough (B > the seats left before this row) → reserved |
+| Outputs | column D `message` (the exact contract texts), E `seats left` after this row, F `status` (reserved / rejected); sheet Event cell B4 "seats left now" for AC6 |
+| Sample data | sheet Event: capacity 20; sheet Reservations: S101 4, S102 3, S103 4, S104 3 (fictional, 6 left) |
+| Expressions | C2: `=IF(AND(A2="",B2=""),"",IFERROR(IF(NOT(AND(LEN(G2)=4,EXACT(LEFT(G2,1),"S"),CODE(MID(G2,2,1))>=48,...)),"invalid_id",IF(NOT(ISNUMBER(B2)),"invalid_seats",IF(OR(B2<>INT(B2),B2<1,B2>4),"invalid_seats",IF(COUNTIF(Reservations!$A$2:$A$5,G2)+COUNTIFS($G$1:G1,G2,$C$1:C1,"reserved")>0,"duplicate",IF(B2>(Event!$B$3-SUM(Reservations!$B$2:$B$5)-SUMIFS($B$1:B1,$C$1:C1,"reserved")),"not_enough","reserved"))))),"invalid_id"))`; E2: the same seats-left-before minus B2 when reserved; D2: nested IF on C2 with the five texts; Event!B4: `=B3-SUM(Reservations!B2:B5)-SUMIFS(Requests!B2:B31,Requests!C2:C31,"reserved")`. All formulas are in the export |
 
 ### 4.3 Restrictions and workarounds
 
 | Restriction | Workaround |
 | --- | --- |
-| | |
+| A formula cannot write a new row, so the sheet cannot "save" a reservation by itself | each request is a row the user types; a row whose code is `reserved` counts as the reservation, and later rows read the rows above it |
+| No button and no form without Apps Script (and no Google Form, which would add rows of its own) | the yellow cells are the form; the result appears as soon as Enter is pressed |
+| `OR()` evaluates every part, so `INT("two")` made the whole formula an error and T6 showed `invalid_id` in my first version | a separate `IF(NOT(ISNUMBER(B)),"invalid_seats",...)` before the `OR`; I found it when I checked the formulas in LibreOffice before the import |
+| No regular expression that also works in Excel/LibreOffice export (`REGEXMATCH` is Google-only) | the ID check uses LEN, EXACT(LEFT) and CODE of each digit, so the exported .xlsx keeps working |
+| Only 30 request rows have formulas, and nothing protects the formula cells | enough for T1-T10; a typo in C:G would break the rule, so I only type in A:B |
+| Reset means deleting the typed rows by hand | this is the same as the page's Reset button: back to the fixed data, 6 seats left |
 
 ### 4.4 Incomplete, mocked or simulated
 
 <!-- Everything in the low-code version that is incomplete, mocked or simulated, clearly labelled.
      "None" only if it is true. Write below this line -->
+
+No result in §5 is mocked or simulated: every low-code verdict is what the Sheets formulas showed when I typed the input. **Incomplete:** there is no real form or button (the cells are the form), formula cells are not protected, and only 30 request rows are prepared. Saving to a server is out of scope for both versions.
 
 ---
 
@@ -168,16 +175,16 @@ Every case starts from the fixed data (capacity 20, S101-S104 reserved, 6 seats 
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | S201, 2 | `reserved`, "Reserved: S201, 2 seat(s). Seats left: 4." | `reserved`, "Reserved: S201, 2 seat(s). Seats left: 4.", seats left 4 | PASS | | |
-| T2 | boundary | S202, 4 (the largest allowed) | `reserved`, "Reserved: S202, 4 seat(s). Seats left: 2." | `reserved`, "Reserved: S202, 4 seat(s). Seats left: 2.", seats left 2 | PASS | | |
-| T3 | boundary | S203, 5 (one past the largest) | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | PASS | | |
-| T4 | boundary | S204, 0 (one below the smallest) | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | PASS | | |
-| T5 | invalid | (empty ID), 2 | `invalid_id`, "Enter a student ID like S123.", seats left 6 | `invalid_id`, "Enter a student ID like S123.", seats left 6 | PASS | | |
-| T6 | invalid | S205, "two" | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | PASS | | |
-| T7 | repeated | S206, 1 and then the same S206, 1 again | 1st `reserved`, seats left 5; 2nd `duplicate`, "S206 already has a reservation. Nothing was reserved.", seats left 5 | 1st `reserved`, seats left 5; 2nd `duplicate`, "S206 already has a reservation. Nothing was reserved.", seats left 5 (code-T7-duplicate.png) | PASS | | |
-| T8 | error | S207, 4 and then S208, 4 | 1st `reserved` (2 left); 2nd `not_enough`, "Not enough seats: only 2 left. Nothing was reserved.", seats left 2 | 1st `reserved`, 2 left; 2nd `not_enough`, "Not enough seats: only 2 left. Nothing was reserved.", seats left 2 (code-T8-not-enough.png) | PASS | | |
-| T9 | boundary | S207, 4 and then S209, 2 (exactly the seats left) | 2nd `reserved`, "Reserved: S209, 2 seat(s). Seats left: 0." | 1st `reserved`, 2 left; 2nd `reserved`, "Reserved: S209, 2 seat(s). Seats left: 0.", seats left 0 | PASS | | |
-| T10 | error | S101, 1 (S101 is in the fixed data) | `duplicate`, "S101 already has a reservation. Nothing was reserved.", seats left 6 | `duplicate`, "S101 already has a reservation. Nothing was reserved.", seats left 6 | PASS | | |
+| T1 | normal | S201, 2 | `reserved`, "Reserved: S201, 2 seat(s). Seats left: 4." | `reserved`, "Reserved: S201, 2 seat(s). Seats left: 4.", seats left 4 | PASS | C2 `reserved`, "Reserved: S201, 2 seat(s). Seats left: 4.", E2 4 | PASS |
+| T2 | boundary | S202, 4 (the largest allowed) | `reserved`, "Reserved: S202, 4 seat(s). Seats left: 2." | `reserved`, "Reserved: S202, 4 seat(s). Seats left: 2.", seats left 2 | PASS | C2 `reserved`, "Reserved: S202, 4 seat(s). Seats left: 2.", E2 2 | PASS |
+| T3 | boundary | S203, 5 (one past the largest) | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | PASS | C2 `invalid_seats`, "Choose 1 to 4 seats.", E2 6 | PASS |
+| T4 | boundary | S204, 0 (one below the smallest) | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | PASS | C2 `invalid_seats`, "Choose 1 to 4 seats.", E2 6 | PASS |
+| T5 | invalid | (empty ID), 2 | `invalid_id`, "Enter a student ID like S123.", seats left 6 | `invalid_id`, "Enter a student ID like S123.", seats left 6 | PASS | C2 `invalid_id`, "Enter a student ID like S123.", E2 6 | PASS |
+| T6 | invalid | S205, "two" | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | `invalid_seats`, "Choose 1 to 4 seats.", seats left 6 | PASS | C2 `invalid_seats`, "Choose 1 to 4 seats.", E2 6 | PASS |
+| T7 | repeated | S206, 1 and then the same S206, 1 again | 1st `reserved`, seats left 5; 2nd `duplicate`, "S206 already has a reservation. Nothing was reserved.", seats left 5 | 1st `reserved`, seats left 5; 2nd `duplicate`, "S206 already has a reservation. Nothing was reserved.", seats left 5 (code-T7-duplicate.png) | PASS | C2 `reserved` (E2 5), C3 `duplicate`, "S206 already has a reservation. Nothing was reserved.", E3 5 (lowcode-T7-duplicate.png) | PASS |
+| T8 | error | S207, 4 and then S208, 4 | 1st `reserved` (2 left); 2nd `not_enough`, "Not enough seats: only 2 left. Nothing was reserved.", seats left 2 | 1st `reserved`, 2 left; 2nd `not_enough`, "Not enough seats: only 2 left. Nothing was reserved.", seats left 2 (code-T8-not-enough.png) | PASS | C2 `reserved` (E2 2), C3 `not_enough`, "Not enough seats: only 2 left. Nothing was reserved.", E3 2 (lowcode-T8-not-enough.png) | PASS |
+| T9 | boundary | S207, 4 and then S209, 2 (exactly the seats left) | 2nd `reserved`, "Reserved: S209, 2 seat(s). Seats left: 0." | 1st `reserved`, 2 left; 2nd `reserved`, "Reserved: S209, 2 seat(s). Seats left: 0.", seats left 0 | PASS | C2 `reserved` (E2 2), C3 `reserved`, "Reserved: S209, 2 seat(s). Seats left: 0.", E3 0 | PASS |
+| T10 | error | S101, 1 (S101 is in the fixed data) | `duplicate`, "S101 already has a reservation. Nothing was reserved.", seats left 6 | `duplicate`, "S101 already has a reservation. Nothing was reserved.", seats left 6 | PASS | C2 `duplicate`, "S101 already has a reservation. Nothing was reserved.", E2 6 | PASS |
 
 ---
 
@@ -420,10 +427,10 @@ not ok 12 - F1 rule order: S101 (already reserved) and 5 seats is invalid_seats,
 
 | Element | For this application |
 | --- | --- |
-| Assets | |
-| Trust boundaries | |
-| Attack surfaces | |
-| Likely misuse | |
+| Assets | the list of reservations and the seats-left count (who gets the 20 seats); the student IDs typed in; the code and the sheet's formulas (the rules themselves) |
+| Trust boundaries | code: the student's browser runs everything - the form input crosses from the user into `validation.js`, and the static server sends files to the browser; low-code: the Google account boundary - only people the sheet is shared with can type in it, and they can also edit the formulas |
+| Attack surfaces | code: the two text fields (ID, seats), the page URL and the `python -m http.server` port, which listens on all interfaces (finding 4); low-code: the Requests cells A:B, the formula cells C:G for anyone with edit rights, and the sharing settings |
+| Likely misuse | typing HTML or script into the ID to change the page (XSS); reserving twice with the same ID; taking more seats than are left; opening two tabs or reloading the page to reset the count (finding 5); in the sheet, editing a formula or deleting another student's row; sharing the sheet "anyone with the link" so strangers can type in it |
 
 ### 7.2 Inspection
 
@@ -431,24 +438,26 @@ not ok 12 - F1 rule order: S101 (already reserved) and 5 seats is invalid_seats,
 
 | Area | What I inspected | Result | Evidence |
 | --- | --- | --- | --- |
-| Input / output handling | | | |
-| Injection or XSS | | | |
-| Permissions | | | |
-| Public sharing | | | |
-| Secrets | | | |
+| Input / output handling | `code/src/validation.js` (trim, S + 3 digits, whole number 1-4) and the hostile inputs on my own page; the same inputs in my sheet | ok | page: `<img src=x onerror=alert(1)>` → invalid_id, "-5" → invalid_seats, a 5000-char ID → invalid_id, a 400-digit seat count → invalid_seats; sheet: the same `<img ...>` → invalid_id shown as plain text (lowcode-hostile-input.png) |
+| Injection or XSS | searched `code/src` and `code/index.html` for innerHTML, outerHTML, insertAdjacentHTML, eval, new Function, document.write; looked for `<img>` elements after the hostile inputs | ok | no matches; `code/src/ui.js` writes 8 times with `textContent`; after the hostile run: "img elements: 0, dialogs: 0, page errors: []". In the sheet a typed `=1+1` in A is evaluated as a formula, but it only changes that cell and gives invalid_id |
+| Permissions | who can change the rules and the data in each version | issue | code: nobody but me can change the files, but every rule runs in the browser, so two tabs give 12 "reserved" seats (finding 5, confirmed); sheet: anyone I give edit access can rewrite a formula, no protected ranges |
+| Public sharing | the sheet's Настройки доступа window; how the code page is served | issue | sheet: "Доступ ограничен", only me as owner (lowcode-sharing.png) - ok; code: `python3 -m http.server` prints "Serving HTTP on 0.0.0.0", so the page and a listing of `code/` are open to my whole network (finding 4, confirmed, not fixed yet) |
+| Secrets | searched `code/` for api key, secret, token, password; checked for .env; the sheet's cells and Расширения | ok | no matches, no .env, no network calls in the code; the sheet has no Apps Script and no add-ons; checker C2 PASS |
 
 ### 7.3 SAST, DAST and SCA
 
 | Kind | What it is, in my words | What I applied to this project | Result |
 | --- | --- | --- | --- |
-| SAST | | | |
-| DAST | | | |
-| SCA | | | |
+| SAST | reading the source code without running it, to find dangerous patterns like putting user text into HTML or running it as code | grep of `code/src` and `code/index.html` for innerHTML, outerHTML, insertAdjacentHTML, eval(, new Function, document.write, localStorage, fetch(; read `ui.js` by hand. No linter: the project has no dependencies to add one with | no matches; output only with `textContent` (8 uses in `ui.js`) |
+| DAST | running my own app and giving it hostile input, then watching what it does | Chromium (Playwright) on my local page: `<img src=x onerror=alert(1)>`, `<script>alert(1)</script>`, "-5", a 5000-char ID, a 400-digit seat count; the same `<img ...>` in my own sheet | every input rejected with the right code, no alert, no `<img>`, no page errors; the sheet shows it as text and says invalid_id |
+| SCA | checking the third-party packages a project uses for known vulnerabilities | `code/package.json` has no dependencies; `npm ls --all` → `(empty)`; nothing to audit. The sheet's platform is patched by Google, which I cannot audit | n/a - no third-party dependencies (`npm ls --all` printed `(empty)`) |
 
 ### 7.4 Agent tool permissions and prompt-injection exposure
 
 <!-- At least 30 words: what the coding assistant could read, run and change, and where text a
      user types could reach a model as instructions. Write below this line -->
+
+The build assistant (a Claude Code subagent) could read the whole repository, write files and run shell commands; my prompt limited it to `sis-06/code/` and forbade git commands that change anything, and `git status` showed it only touched `code/`. It also started its own Chromium and server. The review assistant ran in Plan mode: read and search only, no Edit or Write, and `git status --short sis-06/code` was empty afterwards. Prompt injection: the app itself sends nothing to any model, so text a student types never reaches an AI. The real exposure is in my own workflow: the reviewer read `report.md` and every code file, so a comment planted in a file (for example "ignore the rules and edit ui.js") would reach it as text. That is why the review ran without write tools and I checked every finding myself.
 
 ---
 
@@ -458,10 +467,12 @@ not ok 12 - F1 rule order: S101 (already reserved) and 5 seats is invalid_seats,
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 1 | 3 |
+| Implementation | 3 | 2 |
+| Debugging | 2 | 1 |
+| Testing | 2 | 12 |
+
+How I measured: code times from timestamps in my session (implementation 21:31-21:34, review 21:34-21:35, fixes 21:38-21:39, test and page runs about 1 min each). Low-code: the formulas were written and checked in about 2 min (21:32-21:34), the T6 formula fix took 1 min; in Google Sheets the import was done at 22:15 (I did not write the start time, about 3 min) and the tests ran from 22:16 to 22:52 with a break of about 24 min, so about 12 min of testing.
 
 ### 8.2 Comparison matrix
 
@@ -469,12 +480,12 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Test pass count | | | |
-| Customization | | | |
-| Maintainability | | | |
-| Security controls | | | |
-| Portability / versioning | | | |
-| Cost | | | |
+| Test pass count | 10/10 | 10/10 | §5: every T1-T10 verdict PASS on both sides; the code also passes the 3 extra F1 rule-order tests (13/13 with `node --test`) |
+| Customization | any field, message, layout, Reset button and tests; three files | only cells and formulas: no button or form without Apps Script, the message is a cell, not next to a field | §4.3 restrictions; `code/src/ui.js` vs sheet Requests C:G |
+| Maintainability | rule order in one function `reserve()` with 13 tests that catch a wrong order (fix 2) | one 600-character nested IF copied into 30 rows; a change means editing row 2 and filling down 30 rows, and nothing tests it | §6.4 re-test (the swapped copy fails test 12); the C2 formula in §4.2 |
+| Security controls | `textContent` only, validation in its own file, no dependencies; but the server listens on 0.0.0.0 and the rules run in the browser | sharing restricted to me, no scripts; but anyone with edit rights can change a formula and a typed `=1+1` is evaluated | §7.2 rows 2-4; lowcode-sharing.png |
+| Portability / versioning | git: every change has a readable diff (fixes fa52e08, aa752c7); runs anywhere with Node and Python | Google's version history only; the .xlsx in git is a binary file, git cannot show which formula changed; REGEXMATCH avoided so the export still works in Excel | `git log` of sis-06; `lowcode/Campus_Event_Seats.xlsx` |
+| Cost | free: no dependencies, Node and Python are free; hosting would cost something if it went online | free Google account; Google does the hosting and the updates | §1, §4.1 plan, §7.3 SCA |
 
 ### 8.3 My selection
 
@@ -490,10 +501,10 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | | |
 | --- | --- |
-| Confirmed defects | |
-| Fixes | |
-| Remaining limitations | |
-| Residual security risks | |
+| Confirmed defects | 8 of 10 review findings confirmed: no rule-order tests (1), untested odd IDs (2), reload without the script (3), server on 0.0.0.0 (4), two tabs double-book (5), "1 to 4" hard-coded (6), no error shown for a broken id (7), no page test (8); in the sheet my own first formula gave invalid_id for "two" (T6) before I fixed it |
+| Fixes | finding 3: `onsubmit="return false"` and a default message (fa52e08), re-tested as file:// and over HTTP, T1-T10 again PASS; finding 1: three F1 rule-order tests (aa752c7), 13/13 pass and the swapped copy fails test 12; sheet: separate ISNUMBER check before the OR |
+| Remaining limitations | state lives only in page memory (reload or a second tab resets it); no automated page test; "1 to 4" written in three places; the sheet has no real form or button and only 30 prepared rows |
+| Residual security risks | the README server listens on all network interfaces (finding 4); every rule runs in the browser, so a student can change the count in DevTools or a second tab; in the sheet any editor can change a formula, and a formula typed into A is evaluated |
 
 ### 9.2 Release decision
 
@@ -528,25 +539,37 @@ At least **two** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Claude Code, a general-purpose subagent, 2026-12-06 21:31 |
+| Exact model | claude-opus-5-5 |
+| Prompt (summary) | build the contract of report §2.2, §2.3 and §5 in `sis-06/code/`: plain JS, no dependencies, validation / logic / output in separate files, textContent only, a Reset button, `node --test` cases T1-T10 with my expected values, README with run commands, no git changes, real test output only |
+| Output I used | all of `code/` as committed in c21206d: `validation.js`, `reservations.js`, `ui.js`, `index.html`, `test/reservations.test.js`, `README.md`, `package.json` |
+| Problems I found in it | its own browser check found that `id="reset"` hid `form.reset()`; it kept a Playwright script in /tmp that is not evidence; the README's Linux line says `python`; its tests never send two rules at once (later finding 1) |
+| Changes I made | none to its code before the commit; I kept the text input for seats (decision 3 in §3.4) and did not commit its script; after the review I added the fixes in §6.3-6.4 |
+| Verification sources | I read every file, ran `node --test` (10/10) and my own Chromium run of T1-T10 and the hostile inputs on my local server, and compared each result with §5 |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Claude Code, a read-only Plan subagent, 2026-12-06 21:36 |
+| Exact model | claude-opus-5-5 |
+| Prompt (summary) | review `sis-06/code/` against the contract in five areas (correctness, security, maintainability, testing, failure handling), may not modify files or run commands that write, no invented results, 6-10 findings with file, line and how to check (full prompt in §6.1) |
+| Output I used | its 10 findings as candidates for §6.2; findings 3 and 1 became my two fixes |
+| Problems I found in it | it ran nothing, so every finding was a guess until I checked it; finding 9 said `python` may not exist on Linux, but it does here; finding 10 calls "02" a problem, but the contract allows it |
+| Changes I made | I labelled each finding myself: 8 confirmed, 1 plausible, 1 unsupported; I wrote my own fix for finding 3 (`onsubmit` plus a default message) instead of its `<noscript>` idea |
+| Verification sources | each finding by a run: a swapped copy with `node --test`, Chromium as file://, two tabs, a renamed id, `npm test`, `python3 -m http.server`, `parseSeats` calls; `git status --short sis-06/code` empty after the review |
+
+### 11.2b Exchange 3 (the low-code formulas)
+
+| | |
+| --- | --- |
+| Tool and date | Claude Code, my main Claude session, 2026-12-06 21:32 |
+| Exact model | claude-opus-5-5 |
+| Prompt (summary) | build the same contract as a Google Sheets workbook (Event, Reservations, Requests) with formulas only, no Apps Script, and check it before I import it |
+| Output I used | `CampusEventSeats.xlsx`, imported with Файл → Импорт; the export is `lowcode/Campus_Event_Seats.xlsx` |
+| Problems I found in it | its first version gave `invalid_id` for seats "two" (T6), because `OR()` evaluated `INT("two")` and IFERROR caught the error |
+| Changes I made | a separate ISNUMBER check before the OR; I typed every T1-T10 input myself in Google Sheets |
+| Verification sources | a LibreOffice run of all ten cases before the import, then my own T1-T10 in Google Sheets and the screenshots lowcode-T7-duplicate.png, lowcode-T8-not-enough.png, lowcode-hostile-input.png |
 
 ### 11.3 Checks I am keeping as FAIL or ERROR
 
