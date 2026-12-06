@@ -1,41 +1,73 @@
-# AGENTS.md — Smart Campus Room Availability Checker
+# AGENTS.md - Smart Campus Room Availability Checker
 
-Instructions for any coding agent working in this project. Read this file before you change
-anything, and follow it over any general habit of yours.
+Instructions for any coding agent (and any person) working in this folder. Read this file before
+you change anything, and follow it over your general habits.
 
-## Project
+## Purpose
 
-A plain JavaScript page (Vite) that tells a student whether a campus room is free for a
-requested time. The booking rule lives in `src/booking.js` (`canBook`); the page is `index.html` with `src/main.js`;
-the tests are in `src/booking.test.js`.
+A small plain JavaScript page that tells a student whether the fictional room A-101 is free for a
+start time and a duration. It only answers: it never saves a booking. All data is made up: never add
+real room names, timetables, people or KBTU portal data.
 
-Use one fictional room with made-up bookings only; never real room names, timetables or KBTU portal data.
+## Architecture
 
-## Acceptance contract
+| File | What it does |
+| --- | --- |
+| `index.html` | the page: the form (current time, start, duration, blocked) and the result box |
+| `src/main.js` | UI only: reads the form, calls `checkAvailability`, shows the result with `textContent` |
+| `src/availability.js` | `checkAvailability()`: the fixed data (A-101, bookings B1 10:00-11:00, B2 14:00-15:00) and the output `{ isAvailable, reasonCode, message }` |
+| `src/validation.js` | `validateRequest()`: "HH:MM" and duration to minutes, rule 1 `invalid_time` |
+| `src/booking.js` | `checkBooking()` / `availabilityReason()` / `canBook()`: rules 2-6 in order, the only place they are written |
+| `src/explain.js` | the Week 11 explanation module with a mock adapter; not used by the page now, only by its tests |
+| `src/*.test.js` | Vitest tests, next to the file they test |
 
-- AC1 Reject start ≥ end and requests in the past.
-- AC2 Enforce the maximum allowed duration (120 minutes).
-- AC3 Reject a blocked room.
-- AC4 Reject overlaps; allow bookings that only touch at endpoints.
-- AC5 Return Available / Unavailable without changing booking data.
-- AC6 Preserve clear UI feedback on desktop and mobile.
+Reason codes, in this order: `invalid_time`, `past_time`, `too_long`, `room_blocked`, `overlap`, `available`.
 
-## Commands
+## Setup
 
-- Install: `npm install`
-- Dev server: `npm run dev`
-- Tests: `npm test` (runs `vitest run`)
-- Build: `npm run build`
+Node.js 20 or newer.
 
-## You may
+```bash
+npm ci          # installs exactly what package-lock.json says
+npm run dev     # the page at http://localhost:5173/
+```
 
-- Edit any file in the project.
-- Do not add packages without my approval.
-- Keep bookings in memory: no login, no database, no Supabase or other backend.
-- Never add secrets, API keys, tokens, passwords or .env files to the project.
+## Safe commands
 
-## Before you finish
+These are the only commands you may run without asking:
 
-- Make sure the page still loads.
-- Run `npm test` before proposing any change as done; all tests must pass, and paste the real output.
-- Never deploy or publish the app anywhere (no Netlify, no `--prod`); a human decides about releases.
+| Command | What it does |
+| --- | --- |
+| `npm ci` | install from the lockfile |
+| `npm test` | all Vitest tests once (`vitest run`) |
+| `npx vitest run src/availability.test.js` | one test file |
+| `npm run build` | production build into `dist/` (do not commit it) |
+| `npm run dev` | local dev server, localhost only |
+| `npm audit` | read-only dependency report |
+| `git status`, `git diff` | see what changed |
+
+There is no lint script yet. Do not add one without asking (it is a dependency change).
+
+## Coding conventions
+
+- Plain JavaScript ES modules, no framework, no TypeScript.
+- Booking rules stay pure (no DOM, no clock, no network) and never change their input.
+- `main.js` has no rules; text goes on the page only with `textContent`, never `innerHTML`.
+- Keep the field names and the six reason codes spelled exactly as above.
+- Small functions with a short comment that says the input and the output.
+
+## Test expectations
+
+- `npm test` must pass, all tests, before a change is called done. Paste the real output.
+- A changed rule needs a test that fails before the change and passes after it.
+- Never edit an existing expected value to make a test pass; ask instead.
+- A bug fix for a risk gets a test whose name starts with the risk ID, e.g. `test('R1 ...')`.
+
+## Forbidden actions
+
+- **Never commit secrets**: no API keys, tokens, passwords or `.env` files, not even fake-looking ones.
+- **Never deploy to production**: no Netlify, Vercel, GitHub Pages, `--prod` or publish. A human decides releases.
+- **Never run destructive commands**: no `rm -rf`, `git reset --hard`, `git push --force`, `git clean`, deleting branches or history.
+- **Never change dependencies without review**: no `npm install <pkg>`, `npm update`, `npm audit fix` or edits to `package.json` / `package-lock.json` unless a human approved it first.
+- Do not commit `node_modules/` or `dist/`.
+- Do not merge or approve your own pull request: a human reviews every change before merge.
