@@ -189,16 +189,75 @@ How you made sure the assistant made no automatic changes, and what it was given
 
 <!-- Write below this line -->
 
+I ran the review in a Claude Code **Plan** subagent (claude-opus-5-5): it has no Edit, Write or NotebookEdit tool, and the prompt says it may not modify files or run commands that write. It got the path to `code/` and to the contract in `report.md` §2.2-2.3, after the code was committed (c21206d). It ran no tests. Afterwards `git status --short sis-06/code` printed nothing, so nothing in `code/` changed.
+
 What you sent, exactly:
 
 ```text
-(paste here)
+Review my small app in /home/claude/se-practice/sis-06/code/ (plain JavaScript ES modules, one HTML page, tests with node --test). The contract it must follow is in /home/claude/se-practice/sis-06/report.md sections 2.2 and 2.3.
+
+You may NOT modify, create, move or delete any file, and do not run commands that write anything (no npm install, no git add/commit/checkout, no file edits). You may read files. Do not invent test results or command output: if a finding needs a run to be sure, say "needs a run" and name the command or the steps.
+
+Review it in these five areas: correctness (against the contract), security, maintainability, testing, and failure handling. Give 6 to 10 findings, most important first. For each: the area, the file and line, what is wrong and why it matters, and how I can check it myself. Say clearly when something is only a guess. Reply in plain text, no code fences, no lines starting with "#".
 ```
 
-The answer, pasted unedited:
+The answer, pasted unedited (its own code quotes shown as ''' so this block does not break):
 
 ```text
-(paste here)
+Code review of sis-06/code, checked against report.md sections 2.2 and 2.3
+
+Scope: I read code/index.html, code/src/ui.js, code/src/reservations.js, code/src/validation.js, code/test/reservations.test.js, code/package.json, code/README.md and report.md. I did not run anything, so I report no test output. To see whether the tests pass now, run "node --test" in code/ (needs a run).
+
+Overall: the core logic in reservations.js follows the contract. The rule order is invalid_id, invalid_seats, duplicate, not_enough, reserved. All five messages match section 2.3 word for word. A rejected request returns the same state object, and every case in T1-T10 and in example rows 1-5 gives the expected answer when I trace it by hand. All output goes through textContent, so I found no XSS path. Most of the findings below are about tests, failure handling and running the app, not about wrong answers.
+
+1. Area: testing. File: code/test/reservations.test.js lines 9-91, against code/src/reservations.js lines 44-62.
+What is wrong: no test sends a request where two rules apply at once, so nothing tests the rule order in section 2.3. I traced every adjacent swap of two checks in reserve() and all ten tests still pass after each one. T5 has a valid seat count. T3, T4 and T6 have new valid IDs. T10 and T7 have enough seats left. A broken order would go unnoticed, and the contract's "first that applies wins" would be untested.
+How to check: in a throwaway copy, swap the invalid_seats block (lines 50-53) with the duplicate block (lines 55-57) and run "node --test". By my reading all ten still pass, but that needs a run. Cases that would catch it: ("", "9") must be invalid_id, ("S101", "5") must be invalid_seats, and S101 with 4 seats after S207 took 4 must be duplicate, not not_enough.
+
+2. Area: testing. Files: code/test/reservations.test.js lines 47-50; code/src/validation.js lines 4, 15, 20.
+What is wrong: AC3 says "empty or not S + 3 digits", but T5 only tests the empty ID. These ID inputs are never tested: "S12", "S2011", "s201", "X201", and " S201 " (the contract says "after trimming spaces"). The comment on line 20 says parseSeats rejects "2.5", "", "-1" and "1e0", but no test checks this. Seats are only ever passed as strings. A regex or trim mistake would pass every current test.
+How to check: read the ten tests and note that every ID except T5's is a valid S + 3 digits with no spaces. Then add a few cases or call parseStudentId and parseSeats directly with the inputs above.
+
+3. Area: failure handling. File: code/index.html lines 27, 42, 48.
+What is wrong: the form has no action or method, and only ui.js (a module script) stops the normal submit. If the module does not load, pressing Reserve does a normal GET submit that reloads the page. This happens when index.html is opened by double-click as file://, which the README warns about, or when the path is wrong or JavaScript is off. The student ID and seat count end up in the address bar (?studentId=...&seats=...). There is no message, and "Seats left" stays empty, so AC6 ("shown at all times") does not hold in that case. There is also no noscript text telling the user what went wrong.
+How to check: double-click index.html to open it as a file, type S201 and 2, press Reserve, and look at the address bar and the Seats left line. I expect the reload and the query string from how HTML forms work, but it needs a run in your browser.
+
+4. Area: security. File: code/README.md lines 23 and 26.
+What is wrong: "python -m http.server 8000" and "py -m http.server 8000" listen on all network interfaces by default, not just your own machine. Anyone on the same network (for example campus Wi-Fi) can open the page and browse a directory listing of everything under code/, including test/ and package.json. The data is fictional, so the impact is low, but it is a real exposure, and you need it for section 7.1 (attack surfaces) and 7.2. Fix: add "--bind 127.0.0.1".
+How to check: start the server, read the "Serving HTTP on ..." line it prints (needs a run), then from your phone on the same Wi-Fi open http://<laptop IP>:8000/.
+
+5. Area: security / correctness (design limit, not a contract break). File: code/src/ui.js line 6 and lines 46-52.
+What is wrong: all state lives in one page's memory. Every rule runs only in the browser, which the student controls. A reload or Reset wipes all accepted reservations. The duplicate rule only holds within one page load: S201 can reserve again after a reload. Two tabs each start with 6 free seats, so 12 seats can be "reserved" when only 6 are free. Section 2.1 puts saving to a server out of scope, so this does not break the contract. But it belongs in 9.1 "Remaining limitations" and "Residual security risks", and in 7.1 "Likely misuse".
+How to check: open the page in two tabs and reserve S207, 4 in each. Both should say "reserved" (needs a run).
+
+6. Area: maintainability. Files: code/src/reservations.js line 52, code/index.html line 30, code/src/validation.js lines 7-8.
+What is wrong: MIN_SEATS and MAX_SEATS are exported constants, but the message "Choose 1 to 4 seats." and the label "Seats (1-4)" hard-code 1 and 4. If someone changes MAX_SEATS, validation changes but the page still says 1 to 4. The same goes for the S123 example and the S + 3 digits pattern. The rule lives in one place and its description in two other places.
+How to check: search code/ for "1 to 4" and "1-4" and compare with validation.js lines 7-8.
+
+7. Area: failure handling. File: code/src/ui.js lines 8-18 and 38-44.
+What is wrong: the getElementById results are never checked. If an id in index.html is renamed or mistyped, the module throws on load, the page just sits there with empty fields, and the only sign is in the developer console. The submit handler also has no try/catch, so if reserve() ever threw, the previous request's message would stay on screen and look like the answer to the new request. This second part is only a guess about future risk: with string input from the form, I do not see how reserve() can throw today.
+How to check: in a throwaway copy, rename id="seats-left" in index.html, serve the page, try to reserve, and open the browser console (F12).
+
+8. Area: testing. Files: code/src/ui.js (whole file), code/test/reservations.test.js lines 29-35 and 57-86.
+What is wrong: the page itself has no automated test. AC6 is about what is shown on the page, but the Node tests only check result.seatsLeft, not the Seats left field, the list, or the Reset button. Your only page evidence so far is two screenshots (evidence/code-T7-duplicate.png, evidence/code-T8-not-enough.png). Some tests are also thinner than the others: T2 does not check that the reservation was added to the list, and in T7, T8 and T9 the first request's message is never checked.
+How to check: list evidence/ and compare it with T1-T10. For the page, run each case after Reset and record the Seats left value (manual run, or a Playwright script).
+
+9. Area: maintainability. Files: code/package.json lines 1-5, code/README.md lines 5 and 23.
+What is wrong: package.json has no "scripts": {"test": "node --test"}, so "npm test" probably fails with a missing-script error (needs a run). There is also no "engines" field, although the tests use structuredClone and Array.prototype.at, which need a recent Node (the README says it was tested on v22). Which files "node --test" finds with no arguments also depends on the Node version. On many Linux systems there is no "python" command, only "python3", so the Linux/macOS line in the README may fail as written. This is a guess about the reader's machine.
+How to check: in code/, run "npm test", "node --version" and "node --test" on your Windows machine, and "which python" on Linux.
+
+10. Area: correctness (minor; the contract does not say either way). File: code/src/validation.js lines 5, 15, 26-30.
+What is wrong: parseSeats accepts leading zeros ("02", "0004" both become a valid count) and trims spaces around seats. The contract only says "a whole number from 1 to 4" and only mentions trimming for the ID. trim() also strips tabs, newlines and non-breaking spaces, while the contract says "spaces". None of this gives a wrong T-case result, but decide what you want, write it in section 2.3, and add a test so the low-code version can match it.
+How to check: run node --input-type=module -e "import {parseSeats} from './src/validation.js'; console.log(parseSeats('02'), parseSeats(' 2 '), parseSeats('2.5'))" in code/. By my reading it prints 2 2 null, but that needs a run.
+
+Note for the main session: the user's memory says he wants a plain hyphen instead of the long dash, and "py" instead of "python" in commands he runs. I wrote the report with that in mind, and README line 26 already uses "py" for Windows. I found nothing new to save to memory.
+
+Critical files for implementation:
+/home/claude/se-practice/sis-06/code/test/reservations.test.js
+/home/claude/se-practice/sis-06/code/src/reservations.js
+/home/claude/se-practice/sis-06/code/src/validation.js
+/home/claude/se-practice/sis-06/code/index.html
+/home/claude/se-practice/sis-06/code/README.md
 ```
 
 ### 6.2 The findings, investigated
@@ -209,46 +268,148 @@ evidence names a file in `code/` or a test case (T1…).
 
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | No test checks the rule order when two rules apply at once | testing | swapped the `invalid_seats` and `duplicate` blocks in a throwaway copy of `code/src/reservations.js` and ran `node --test`; then `reserve(initial, "S101", "5")` | confirmed | all 10 tests still passed (`# pass 10`) and the copy answered `duplicate` instead of `invalid_seats`, so T1-T10 cannot catch a wrong order (`code/test/reservations.test.js`) |
+| 2 | IDs like "S12", "s201", " S201 " and seats like "2.5" are never tested | testing | listed every ID used in `code/test/reservations.test.js` | confirmed | all IDs are valid S + 3 digits except the empty one in T5; no test passes a malformed ID or "2.5" |
+| 3 | Without the script, Reserve reloads the page and puts the input in the address bar | failure handling | opened `code/index.html` as a file in Chromium, typed S201 and 2, pressed Reserve | confirmed | URL became `.../code/index.html?studentId=S201&seats=2`, Message and Seats left were empty (`code/index.html` line 27 had no submit guard) |
+| 4 | The README's server listens on every network interface | security | ran `python3 -m http.server 8017` and read its first line | confirmed | `Serving HTTP on 0.0.0.0 port 8017`: anyone on the same Wi-Fi can open the page and the folder listing of `code/` (`code/README.md` line 23) |
+| 5 | Two tabs each have their own 6 seats, so 12 seats can be "reserved" | correctness | opened two tabs on my local page and reserved S207, 4 in each | confirmed | both tabs said `reserved` with 2 left; all state is in page memory (`code/src/ui.js` line 6); saving is out of scope in §2.1, so this is a design limit, not a contract break |
+| 6 | "1 to 4" is written in the message and the label, separate from `MAX_SEATS` | maintainability | searched `code/src` and `code/index.html` for "1 to 4" and "(1-4)" | confirmed | `code/src/reservations.js:52` and `code/index.html:30` hard-code it while `code/src/validation.js` exports `MIN_SEATS`/`MAX_SEATS` |
+| 7 | A wrong element id breaks the page with errors only in the console | failure handling | renamed `id="seats-left"` in a throwaway copy, served it, reserved S201, 2 | confirmed | two page errors "Cannot set properties of null (setting 'textContent')" and no seats-left value, nothing on the page says why (`code/src/ui.js` lines 8-18) |
+| 8 | The page itself has no automated test | testing | read `code/test/reservations.test.js` and the folder | confirmed | `code/test/reservations.test.js` only calls `reserve()`, nothing tests `code/src/ui.js`; the page was checked by my Playwright run (§5), which is not in the repo |
+| 9 | `npm test` does not work, and the Linux line `python ...` may fail | maintainability | ran `npm test` and `which python` in `code/` | plausible | `npm error Missing script: "test"` is real, but README says `node --test`, which works; `python` exists here (`/usr/local/bin/python`), so the second half is only a guess about other machines |
+| 10 | Seats accepts "02" and " 2 " | correctness | ran `parseSeats('02'), parseSeats(' 2 '), parseSeats('2.5')` | unsupported | it printed `2 2 null`, but the contract only says "a whole number from 1 to 4", and Google Sheets also reads 02 as 2, so it is not a defect against the contract |
 
 ### 6.3 The first fix
 
-**Finding:** #?
+**Finding:** #3
 
 **What I changed, and why:**
+
+In `code/index.html` I added `onsubmit="return false"` to the form, so the browser never does its own GET submit, and a default Message text that says the script did not load and how to start the page. `ui.js` replaces that text with `-` as soon as it loads, so with the script nothing changes for the user. I chose this over a `<noscript>` tag because the problem here is a module that fails to load (file://), not JavaScript being off.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+$ git diff   (commit fa52e08)
+diff --git a/sis-06/code/index.html b/sis-06/code/index.html
+index 7e19b1d..3e84773 100644
+--- a/sis-06/code/index.html
++++ b/sis-06/code/index.html
+@@ -24,7 +24,7 @@
+   <h1>Campus Event Seats</h1>
+   <p class="sub"><span id="event-name"></span> - capacity <span id="capacity"></span> seats (fictional data)</p>
+ 
+-  <form id="reserve-form" autocomplete="off" novalidate>
++  <form id="reserve-form" autocomplete="off" novalidate onsubmit="return false">
+     <label for="student-id">Student ID</label>
+     <input id="student-id" name="studentId" type="text" placeholder="S123">
+     <label for="seats">Seats (1-4)</label>
+@@ -38,7 +38,7 @@
+   <dl aria-live="polite">
+     <dt>Status</dt><dd id="out-status"></dd>
+     <dt>Code</dt><dd id="out-code"></dd>
+-    <dt>Message</dt><dd id="out-message"></dd>
++    <dt>Message</dt><dd id="out-message">The page script did not load, so nothing can be reserved. Start it with "py -m http.server 8000" in the code folder and open http://localhost:8000/.</dd>
+     <dt>Seats left</dt><dd id="seats-left"></dd>
+   </dl>
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+file:// after Reserve -> URL: .../code/index.html | message: "The page script did not load, so nothing can be reserved. Start it with \"py -m http.server 8000\" in the code folder and open http://localhost:8000/."
+http:// on load -> message: "-" | seats left: 6
+http:// T1 -> reserved | Reserved: S201, 2 seat(s). Seats left: 4. | URL: http://localhost:8020/
+$ the same page run as in section 5 (T1-T10 and hostile inputs), after the fix
+T1 -> reserved | Reserved: S201, 2 seat(s). Seats left: 4. | 4
+T2 -> reserved | Reserved: S202, 4 seat(s). Seats left: 2. | 2
+T3 -> invalid_seats | Choose 1 to 4 seats. | 6
+T4 -> invalid_seats | Choose 1 to 4 seats. | 6
+T5 -> invalid_id | Enter a student ID like S123. | 6
+T6 -> invalid_seats | Choose 1 to 4 seats. | 6
+T7 -> reserved | Reserved: S206, 1 seat(s). Seats left: 5. | 5  ||  duplicate | S206 already has a reservation. Nothing was reserved. | 5
+T8 -> reserved | Reserved: S207, 4 seat(s). Seats left: 2. | 2  ||  not_enough | Not enough seats: only 2 left. Nothing was reserved. | 2
+T9 -> reserved | Reserved: S207, 4 seat(s). Seats left: 2. | 2  ||  reserved | Reserved: S209, 2 seat(s). Seats left: 0. | 0
+T10 -> duplicate | S101 already has a reservation. Nothing was reserved. | 6
+HOSTILE "<img src=x onerror=alert(1)>" "2" -> invalid_id | Enter a student ID like S123. | 6
+HOSTILE "S301" "-5" -> invalid_seats | Choose 1 to 4 seats. | 6
+HOSTILE "S302" "<script>alert(1)</script>" -> invalid_seats | Choose 1 to 4 seats. | 6
+HOSTILE "S99999999999999999999999999999" "2" -> invalid_id | Enter a student ID like S123. | 6
+HOSTILE "S303" "999999999999999999999999999999" -> invalid_seats | Choose 1 to 4 seats. | 6
+img elements: 0 | dialogs: 0 | page errors: []
 ```
 
 ### 6.4 The second fix
 
-**Finding:** #?
+**Finding:** #1
 
 **What I changed, and why:**
+
+I added three tests to `code/test/reservations.test.js` (and said so in its header comment) where two rules apply at once: an empty ID with 9 seats must be `invalid_id`, S101 with 5 seats must be `invalid_seats`, and S101 asking for 4 seats when only 2 are left must be `duplicate`. The code did not need to change (its order was already right); the defect was that nothing would catch a wrong order. To prove the tests now catch it, I ran them on the same throwaway copy with the two blocks swapped: one of them fails there.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+$ git diff   (commit aa752c7)
+diff --git a/sis-06/code/test/reservations.test.js b/sis-06/code/test/reservations.test.js
+index dc9ba98..fec853f 100644
+--- a/sis-06/code/test/reservations.test.js
++++ b/sis-06/code/test/reservations.test.js
+@@ -1,4 +1,5 @@
+-// T1-T10 from report.md section 5. Every case starts from the fixed data (6 seats left).
++// T1-T10 from report.md section 5, and the F1 rule-order tests (finding 1 in report.md 6.2).
++// Every case starts from the fixed data (6 seats left).
+ // Seats are passed as strings, the way the form on the page sends them.
+ 
+ import { test } from "node:test";
+@@ -89,3 +90,20 @@ test("T10 error: S101, 1 (in the fixed data) is duplicate, 6 left", () => {
+   const start = createInitialState();
+   assertRejected(start, reserve(start, "S101", "1"), "duplicate", "S101 already has a reservation. Nothing was reserved.", 6);
+ });
++
++// Finding 1 of the review (report.md 6.2): when two rules apply at once, the first one in the
++// contract's order must win (invalid_id -> invalid_seats -> duplicate -> not_enough).
++test("F1 rule order: empty ID and 9 seats is invalid_id, not invalid_seats", () => {
++  const start = createInitialState();
++  assertRejected(start, reserve(start, "", "9"), "invalid_id", "Enter a student ID like S123.", 6);
++});
++
++test("F1 rule order: S101 (already reserved) and 5 seats is invalid_seats, not duplicate", () => {
++  const start = createInitialState();
++  assertRejected(start, reserve(start, "S101", "5"), "invalid_seats", "Choose 1 to 4 seats.", 6);
++});
++
++test("F1 rule order: S101 asking 4 seats when 2 are left is duplicate, not not_enough", () => {
++  const first = reserve(createInitialState(), "S207", "4");
++  assertRejected(first.state, reserve(first.state, "S101", "4"), "duplicate", "S101 already has a reservation. Nothing was reserved.", 2);
++});
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+$ node --test   (after the fix, real code)
+ok 1 - T1 normal: S201, 2 is reserved, 4 left
+ok 2 - T2 boundary: S202, 4 (the largest allowed) is reserved, 2 left
+ok 3 - T3 boundary: S203, 5 (one past the largest) is invalid_seats, 6 left
+ok 4 - T4 boundary: S204, 0 (one below the smallest) is invalid_seats, 6 left
+ok 5 - T5 invalid: empty ID, 2 is invalid_id, 6 left
+ok 6 - T6 invalid: S205, "two" is invalid_seats, 6 left
+ok 7 - T7 repeated: S206, 1 twice - 1st reserved (5 left), 2nd duplicate (5 left)
+ok 8 - T8 error: S207, 4 then S208, 4 - 2nd not_enough, 2 left
+ok 9 - T9 boundary: S207, 4 then S209, 2 (exactly the seats left) - 2nd reserved, 0 left
+ok 10 - T10 error: S101, 1 (in the fixed data) is duplicate, 6 left
+ok 11 - F1 rule order: empty ID and 9 seats is invalid_id, not invalid_seats
+ok 12 - F1 rule order: S101 (already reserved) and 5 seats is invalid_seats, not duplicate
+ok 13 - F1 rule order: S101 asking 4 seats when 2 are left is duplicate, not not_enough
+# tests 13
+# pass 13
+# fail 0
+$ node --test   (the same new tests on the throwaway copy with invalid_seats and duplicate swapped)
+not ok 12 - F1 rule order: S101 (already reserved) and 5 seats is invalid_seats, not duplicate
+# tests 13
+# pass 12
+# fail 1
 ```
 
 ---
