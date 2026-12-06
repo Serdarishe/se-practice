@@ -489,9 +489,11 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 ### 8.3 My selection
 
-**Selected:** code-based / low-code
+**Selected:** code-based
 
 <!-- At least 40 words: why, for THIS feature, from the evidence above. Write below this line -->
+
+I choose Code-based, because in SIS 06 I can control the app logic, the server settings and the data handling directly. The project uses no external npm dependencies and needs no separate build, so it is easier to run and check without extra tools.
 
 ---
 
@@ -508,12 +510,14 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 ### 9.2 Release decision
 
-**Decision:** Ready / Ready with conditions / Not ready
+**Decision:** Ready with conditions
 
 <!-- Keep one answer above. Ready is not allowed while a code-based case in section 5 is FAIL.
      Then at least 30 words: why, naming the findings or test cases it rests on. -->
 
 <!-- Write your justification below this line -->
+
+Before a full release, Finding 4 (the server listens on `0.0.0.0`) and Finding 5 (the problem when working with two tabs) must be handled, because they are about security and data consistency.
 
 ---
 
@@ -527,7 +531,13 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 <!-- Write your reflection below this line -->
 
-**Next improvement:**
+AI helped me to analyse the project, find possible problems and understand which parts need extra checking. The analysis of the server settings and of how the app behaves with several tabs open was especially useful. Without AI, finding such problems would have taken me more time.
+
+AI wrote 10 tests, but none of them checked the order of the rules (Finding 1). Even after the rules were swapped, all 10 tests still passed. This showed me that passing all tests does not yet mean that the logic of the app is fully correct.
+
+I checked the dependencies with `npm ls` and got the result `empty`. I paid special attention to two specific findings: the address the server runs on, and how the app behaves when two tabs are open. To judge readiness, it is important to look at the real results of the checks, not only at the conclusions of the AI.
+
+**Next improvement:** First I will deal with Finding 4 and limit the server to `127.0.0.1`, if the app is meant only for local use. Then I will work on Finding 5, check the data consistency between tabs and repeat the related tests. After that I will look at the release decision again.
 
 ---
 
@@ -577,4 +587,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | the last run was clean, 22/22 PASS |
