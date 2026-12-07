@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Персональное портфолио Serdar Dundar, студента компьютерных наук в КБТУ. Учёба, опыт преподавания и интересы.">
+  <title>Serdar Dundar · Персональное портфолио</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #f7faf8; background: #101615; font: 1rem/1.6 system-ui, sans-serif }
+    header, main, footer { width: min(68rem, 100% - 2rem); margin-inline: auto }
+    header, nav { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem }
+    header { justify-content: space-between; padding-block: 1rem }
+    a { color: #a9ecda; text-underline-offset: .22em }
+    :focus-visible { outline: .18rem solid #ffb57a; outline-offset: .24rem }
+    .skip { position: absolute; top: -8rem; background: #101615; padding: .5rem }
+    .skip:focus { top: 0 }
+    #overview { padding-block: clamp(2rem, 9vw, 7rem); background: linear-gradient(135deg, #164338, #213326 70%, #493028); padding-inline: clamp(1rem, 5vw, 4rem); border-radius: 1rem }
+    h1 { margin: .1em 0; font-size: clamp(2.7rem, 9vw, 6rem); line-height: 1.06 }
+    h2 { margin: 0 0 1rem; font-size: clamp(1.7rem, 4vw, 2.4rem) }
+    section, footer { padding-block: 2rem }
+    details { border-top: 1px solid #41534b; padding-block: .65rem }
+    summary { cursor: pointer; font-weight: 600 }
+    p { max-width: 66ch }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); column-gap: 2rem }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#overview">К основному содержанию</a>
+  <header>
+    <a href="#overview">Serdar Dundar</a>
+    <nav aria-label="Разделы портфолио">
+      <a href="#studies">Учёба</a>
+      <a href="#profile">Обо мне</a>
+      <a href="#contact">Контакты</a>
+    </nav>
+  </header>
+  <main>
+    <section id="overview" aria-labelledby="name">
+      <p>Алматы · КБТУ · 2024–2028</p>
+      <h1 id="name">Serdar Dundar</h1>
+      <p>Изучаю компьютерные науки в Казахстанско-Британском техническом университете.</p>
+      <a href="#studies">Посмотреть учебное портфолио</a>
+    </section>
+    <section id="studies" aria-labelledby="study-title">
+      <h2 id="study-title">Учебное портфолио</h2>
+      <details id="java"><summary>Объектно-ориентированное программирование на Java</summary><p>Классы и объекты, наследование, интерфейсы и коллекции в Java.</p></details>
+      <details id="django"><summary>Веб-разработка с Django и Django REST Framework</summary><p>Разработка серверной части сайта на Python и создание REST API.</p></details>
+      <details id="systems"><summary>Операционные системы</summary><p>Как операционная система управляет процессами, потоками, памятью и файлами.</p></details>
+      <details id="architecture"><summary>Архитектура компьютера</summary><p>Как взаимодействуют процессор, память и кэш и как это влияет на скорость вычислений.</p></details>
+      <details id="physics"><summary>Физика I</summary><p>Основные законы физики, начиная с механики.</p></details>
+      <details id="equations"><summary>Дифференциальные уравнения</summary><p>Обыкновенные дифференциальные уравнения и методы их решения.</p></details>
+      <details id="circuits"><summary>Основы электротехники I</summary><p>Анализ электрических цепей с помощью закона Ома и правил Кирхгофа.</p></details>
+      <details id="ai"><summary>Разработка программного обеспечения с помощью ИИ</summary><p>Осень 2026. Требования, проектирование, тестирование и проверка кода в проектах с ИИ-ассистентами.</p></details>
+    </section>
+    <section id="profile" aria-labelledby="profile-title">
+      <h2 id="profile-title">Обо мне</h2>
+      <div class="grid">
+        <article><h3>Опыт преподавания</h3><p>С июня 2024 по август 2025 года преподавал английский язык в частном языковом центре.</p></article>
+        <article><h3>Языки</h3><p>Говорю на турецком, русском, казахском и английском.</p></article>
+        <article><h3>Увлечения</h3><p>Слушаю казахскую поп-музыку, классический рок и инди. Ухаживаю за аквариумными рыбками, люблю мобильные и настольные игры, интересуюсь транспортом.</p></article>
+        <article><h3>Планы</h3><p>Хочу развиваться как инженер-программист и создавать мобильные приложения и полезные инструменты на основе ИИ.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer id="contact">
+    <h2>Контакты</h2>
+    <p><a href="https://github.com/Serdarishe">Serdarishe на GitHub</a></p>
+    <p>На этом сайте нет аналитики и форм для сбора персональных данных. Ссылка на GitHub ведёт на внешний сайт.</p>
+  </footer>
+</body>
+</html>
