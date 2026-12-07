@@ -179,13 +179,15 @@ Home `#overview` → `#studies` (search and expand coursework) → `#profile` (t
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** c409a78
 
-The exact initial prompt:
+The exact initial generation prompt supplied to the implementation agent after requirements and design were committed:
 
 ```text
-(paste here)
+Implement the first usable prototype in work/repo/tsis-01/site/ using report.md sections 2–4 and the supplied profile. Write a single semantic index.html with a working no-JS Russian profile, names and dates, eight course disclosures, profile and approved GitHub contact, header and hero. Use the stable section IDs overview, studies, profile and contact. Use minimal inline CSS for this initial prototype. I will add the visual design and translations in CP4. Do not commit. Return a brief inventory and cite the file as the complete code output.
 ```
+
+Risks at CP3 included missing locale selection and course search, untested narrow widths, and a still-unprovisioned public address.
 
 ### 5.2 Clean-up of the generated code
 
