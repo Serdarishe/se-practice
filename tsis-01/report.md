@@ -137,50 +137,43 @@ Serdar approved https://github.com/Serdarishe. A profile link lets visitors choo
 
 ### 4.1 Sitemap and wireframes
 
-```text
-(paste here)
-```
+Home `#overview` → `#studies` (search and expand coursework) → `#profile` (teaching, languages, interests and direction) → `#contact` (GitHub and privacy).
 
-| Wireframe | File in `design/` |
+| Wireframe | File in design/ |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | wireframe-desktop.puml |
+| Mobile | wireframe-mobile.puml |
 
 ### 4.2 Diagrams
 
-| Diagram | Kind | File in `design/` |
+| Diagram | Kind | File in design/ |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | sequence | sequence.mmd |
+| Structure | component | components.puml |
 
 ### 4.3 Architecture
 
-| | |
+| Area | Design |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | Semantic header, hero with original landscape, coursework explorer, personal profile and footer. |
+| Navigation | Anchor links target stable section IDs, with a skip link for keyboard visitors. |
+| Language switching | A validated locale selects equivalent text keys. Stable course IDs preserve disclosure state. |
+| Storage | Read language from URL; queries stay in the browser and never leave the page. |
 
 ### 4.4 Design decisions
 
-At least two.
-
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | One static document | Three separately maintained pages | Shared anchors reduce drift; translation updates require a small script. |
+| 2 | Procedural terrain inspired by the university city | A downloaded photograph | Original visual requires no photo rights; cap drawing work and respect motion preferences. |
+| 3 | Public GitHub contact | Collect messages in a form | No inbox to maintain; contacting Serdar involves another website. |
 
 ### 4.5 Reused components
 
-A template, a CSS framework, an icon set, a font, a library. Write `none` in the first cell if there
-is none.
-
-| Component | Where it is used | Licence |
+| Component | Where used | Licence |
 | --- | --- | --- |
-| | | |
-
----
+| System typeface | All text | Provided by visitor's OS, no font file redistributed. |
+| Original interface artwork and CSS | Landscape, panels and controls | Created for this project. No third-party template, font or icon package bundled. |
 
 ## 5. Task 4 — vibe-coded implementation
 
