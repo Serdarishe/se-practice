@@ -13,7 +13,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | Setting | Choice |
 | --- | --- |
-| Vibe-coding platform and plan | Codex desktop using existing access. No purchase for this project. Account plan requires owner verification. |
+| Vibe-coding platform and plan | Codex desktop on a paid plan, as confirmed by the owner. |
 | Assistant | Codex |
 | Exact model | GPT-6 (exact variant not displayed) |
 | Stack | PHP 8, PDO and MySQL or MariaDB, plus CSS and vanilla JavaScript. A static edition supports direct file preview. |
@@ -92,7 +92,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | CP1 Requirements | 2026-12-07 | 8480ed7 | Public GitHub contact confirmed | Recorded baseline, backlog, stories and privacy decisions. Local history only. |
 | CP2 Design | 2026-12-07 | 7e07324 | — | Added desktop/mobile wireframes and editable sequence/component sources. |
 | CP3 Prototype | 2026-12-07 | c409a78, 401f406 | — | Preserved original HTML, then recorded its prompt and risks. |
-| CP4 Quality | 2026-12-07 | Uncommitted working tree | Owner will commit manually in VS Code. | Added three editions, artwork, search, tests and review evidence. A friend tested the hosted site later. Owner translation review is pending. |
+| CP4 Quality | 2026-12-10 | 537e821 | Owner committed manually in VS Code. | Added three editions, artwork, search, tests and review evidence. A friend tested the hosted site. Owner translation review is pending. |
 | CP5 Launch | 2026-12-10 |  | — | Published the site on the free subdomain, configured the contact form and captured the desktop, phone and language screenshots. Release metadata is pending. |
 
 ## 3. Task 2 — content, privacy and ethics
@@ -275,6 +275,11 @@ Risks at CP3 included missing locale selection and course search, untested narro
 | T-20 | language switching, deployed-site | Open the public English and Kazakh homepage routes | Both show localized navigation and introductory copy | Owner screenshots show the correct active language, navigation and introductory text at `/en/` and `/kk/`. See evidence/lang-en.png and evidence/lang-kk.png. T-17 covers the Russian homepage. | PASS | Owner’s Chrome on Windows |
 | T-21 | responsive layout, deployed-site | Open the public Russian homepage on the owner’s phone | Header, introduction and portrait look centered within the mobile viewport | The page fit the phone, but the angled portrait and offset shadow looked skewed. Retested in T-22. | FAIL | Owner’s iPhone on mobile data |
 | T-22 | responsive layout, deployed-site | Reload the Russian homepage on the phone after uploading the mobile layout and versioned CSS | The closed header fits one row, the menu icon is visible and the portrait is upright | The owner’s screenshot shows all three on the public mobile homepage. See evidence/launch-mobile.png. | PASS | Owner’s iPhone on mobile data, 2026-12-10 (Almaty) |
+| T-23 | navigation, language switching, deployed-site | Follow the menu and footer destinations in all three languages and switch from Russian Projects to English | All 21 pages render with the correct language, a heading, UTF-8 and a language switch that preserves the page | Seven pages per language showed the expected heading, lang and UTF-8. Switching from Russian Projects opened English Projects. | PASS | In-app browser over HTTPS |
+| T-24 | links, deployed-site | Inspect live styles, fonts and images, toggle the theme and open and close the Folva preview | The assets render, the theme changes and the preview dialog opens and closes | Both stylesheets and Onest weights loaded. All three main images decoded. Theme switching and the Folva dialog worked. | PASS | In-app browser over HTTPS |
+| T-25 | forms, deployed-site | Try an empty contact submission in each language and open the inbox without signing in | Required fields block submission and the inbox redirects to login | In kk, ru and en all three required fields were invalid and focus moved to Name. The public inbox URL redirected to owner login. | PASS | Fresh in-app browser session over HTTPS |
+| T-26 | forms, deployed-site | Delete the disposable contact message from the owner inbox | The test message disappears from the inbox | The owner confirmed the test message was deleted. | PASS | Owner’s browser on InfinityFree |
+| T-27 | forms, deployed-site | Sign out and reopen the owner inbox URL | The browser returns to the sign-in page | The owner confirmed that logout worked and the inbox required sign-in again. | PASS | Owner’s browser on InfinityFree |
 
 T-01 through T-15 cover the static preview. The PHP edition was also checked locally on PHP 8.4.28 and MariaDB 11.4.10. The HTTP tests passed on all 21 localized pages and three localized 404s. They verified root language negotiation, form validation and preserved input, CSRF, network rate limits, owner login and session rotation, message output escaping, deletion, logout and rejection of unauthenticated inbox access. Chrome verified twelve viewport and language combinations, the keyboard menu, theme persistence, language-switch routes and coursework search. T-16 records the separate public HTTPS attempt.
 
@@ -303,7 +308,7 @@ Earlier runs exposed an overflow on the Kazakh interests card at 320px. Allowing
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | Updated Russian homepage reached in the owner’s browser | T-16 records an earlier failed request. T-17 verifies the updated page on the public domain. Verify the protocol and certificate separately. |
+| HTTPS | Verified in browser | T-16 records an earlier failed request. T-23 through T-25 ran over HTTPS without a browser certificate warning. |
 | Input validation | Local text filter | Course search uses string comparison. T-13 verified a literal angle bracket query and zero requests. |
 | Secret handling | Hosted directory protection checked | The PHP app uses an ignored config file. The direct request to the example file reached InfinityFree’s forbidden page in T-18. Keep the real configuration on the host. |
 | Authentication | Owner-only inbox | T-19 verified successful sign-in and message retrieval on InfinityFree. A local HTTP run verified session rotation, logout and denial of unauthenticated access. |
@@ -350,28 +355,29 @@ Recheck the current site against requirements FR-02 and FR-07, security, accessi
 | Final commit |  |
 | Release tag |  |
 | Launch date | 2026-12-10 |
-| Hosting limitations | The owner created the free subdomain, uploaded the PHP archive and imported all three MySQL tables. The owner’s Chrome showed the revised Russian homepage on 2026-12-10. The audit environment still could not resolve the domain. The directory protection and first hosted contact-form check passed. |
+| Pull request | https://github.com/Serdarishe/se-practice/pull/19 |
+| Hosting limitations | The owner created the free subdomain, uploaded the PHP archive and imported all three MySQL tables. An earlier audit request could not resolve the domain. The owner’s browser and the in-app browser later loaded the revised site. The directory protection and hosted contact-form checks passed. |
 | Known limitations | With scripts disabled, switching locale opens the equivalent page at the top. Safari on an actual iPhone has not been tested. |
 
 ### 9.2 Checks on the deployed site
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | PASS | The three public homepages showed the expected visible language in T-17 and T-20. Language attributes and navigation across inner pages remain to be tested on the host. |
-| Every navigation path | Not run | Russian home and Projects loaded on desktop. See evidence/lang-ru.png and evidence/launch-desktop.png. Other paths still need checks. |
-| Every asset (images, fonts, styles) | Not run | The Russian homepage screenshot shows basic assets loaded. The asset inventory still needs a hosted check. |
-| Every form | Not run | T-19 verified submission and owner sign-in in Russian. Hosted checks for validation, the remaining languages, deletion and logout are pending. |
+| Every language | PASS | T-17 and T-20 show the three homepages. T-23 checked lang, UTF-8 and language controls on all 21 hosted pages. |
+| Every navigation path | PASS | T-23 loaded the six menu destinations and the privacy footer destination in each language. Switching languages on Projects kept the visitor on that page. |
+| Every asset (images, fonts, styles) | PASS | T-24 confirmed the portrait, both project images, both Onest weights and both versioned stylesheets. The theme switch and preview dialog exercised the hosted scripts. |
+| Every form | PASS | T-19 verified contact submission and owner sign-in. T-25 checked required fields in all three languages and guest access denial. T-26 and T-27 verified deletion and logout on the host. |
 | Mobile layout | PASS | T-22 confirmed the corrected closed header and portrait on the hosted Russian homepage. Local Chrome and WebKit checks covered all three languages at 320, 375, 393 and 1440 px, including menu opening and focus return on Escape. The phone screenshot does not show the open menu. |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
 | Check | Why it stays |
 | --- | --- |
-| L1 | The billing plan for the owner’s existing Codex access has not been verified. No purchase was made during this work. |
-| L4 | The owner requested manual commits. CP4 is uncommitted and CP5 has not happened. |
-| L14 | Hosting, HTTPS checks, final hash and release tag are pending. |
+| L1 | The owner confirmed using a paid Codex plan. This does not meet the course requirement to use free AI access. InfinityFree hosting was free. |
+| L4 | CP4 is recorded. The CP5 commit is pending. |
+| L14 | The site is live over HTTPS and hosted checks are recorded. The release hash and tag are pending. |
 
-The working tree is based on local HEAD `401f406`. The declaration records the checks against this working tree. Once the owner commits it in VS Code, rerun both course tools and update the declaration for the release.
+The working tree is based on CP4 commit `537e821`. Rerun both course tools and update the declaration once the owner creates the release commit.
 
 ## 10. Reflection
 
