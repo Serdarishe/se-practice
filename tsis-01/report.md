@@ -93,7 +93,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | CP2 Design | 2026-12-07 | 7e07324 | — | Added desktop/mobile wireframes and editable sequence/component sources. |
 | CP3 Prototype | 2026-12-07 | c409a78, 401f406 | — | Preserved original HTML, then recorded its prompt and risks. |
 | CP4 Quality | 2026-12-10 | 537e821 | Owner committed manually in VS Code. | Added three editions, artwork, search, tests and review evidence. A friend tested the hosted site. Owner translation review is pending. |
-| CP5 Launch | 2026-12-10 |  | — | Published the site on the free subdomain, configured the contact form and captured the desktop, phone and language screenshots. Release metadata is pending. |
+| CP5 Launch | 2026-12-10 | a7ea0be | — | Published the site on the free subdomain, configured the contact form, captured the desktop, phone and language screenshots and pushed the release tag. |
 
 ## 3. Task 2 — content, privacy and ethics
 
@@ -352,8 +352,8 @@ Recheck the current site against requirements FR-02 and FR-07, security, accessi
 | Field | Value |
 | --- | --- |
 | Public URL (https://…) | https://serdar-dundar.great-site.net/ |
-| Final commit |  |
-| Release tag |  |
+| Final commit | a7ea0be7c166ba20550481d1230b86697fbb6ce3 |
+| Release tag | tsis-01-release |
 | Launch date | 2026-12-10 |
 | Pull request | https://github.com/Serdarishe/se-practice/pull/19 |
 | Hosting limitations | The owner created the free subdomain, uploaded the PHP archive and imported all three MySQL tables. An earlier audit request could not resolve the domain. The owner’s browser and the in-app browser later loaded the revised site. The directory protection and hosted contact-form checks passed. |
@@ -374,10 +374,8 @@ Recheck the current site against requirements FR-02 and FR-07, security, accessi
 | Check | Why it stays |
 | --- | --- |
 | L1 | The owner confirmed using a paid Codex plan. This does not meet the course requirement to use free AI access. InfinityFree hosting was free. |
-| L4 | CP4 is recorded. The CP5 commit is pending. |
-| L14 | The site is live over HTTPS and hosted checks are recorded. The release hash and tag are pending. |
 
-The working tree is based on CP4 commit `537e821`. Rerun both course tools and update the declaration once the owner creates the release commit.
+The tag `tsis-01-release` identifies the release commit. The follow-up documentation records the release hash and the checker results.
 
 ## 10. Reflection
 

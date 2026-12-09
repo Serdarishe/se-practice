@@ -13,8 +13,8 @@ assistant:
 
 site:
   url: "https://serdar-dundar.great-site.net/"
-  final_commit:
-  release_tag:
+  final_commit: "a7ea0be7c166ba20550481d1230b86697fbb6ce3"
+  release_tag: "tsis-01-release"
   launch_date: "2026-12-10"
   languages: [kk, ru, en]
   authentication: implemented
@@ -28,11 +28,11 @@ counts:
   exchanges: 7
 
 checker:
-  pass: 23
-  fail: 3
+  pass: 25
+  fail: 1
   error: 0
-  commit: "537e821"  # local HEAD during working-tree checks
-  known_fails: [L1, L4, L14]
+  commit: "a7ea0be7c166ba20550481d1230b86697fbb6ce3"  # release commit underlying the checked working tree
+  known_fails: [L1]
 
 review_findings:
   - "FR-07: sticky locale controls preserve the course section in T-07."

@@ -7,6 +7,6 @@
 
 The owner supplied the profile, two visual references, confirmed the public GitHub contact and reserved new Git commits for manual review in VS Code. The assistant created the first four local commits before that instruction. The owner confirmed using a paid Codex plan. InfinityFree hosted the website on its free plan.
 
-Serdar supplied the portrait. An earlier design used an ImageGen background edit. The current site uses the original photo converted to WebP, with a 3:4 CSS crop. The review transcript identifies assistant-to-agent exchanges. Automated browser and course checks ran locally. Serdar and a friend checked the hosted site. Serdar wrote the reflection. Codex inserted his text and clarified two facts about the CSS change and the inbox. The student's translation review and release metadata are outstanding.
+Serdar supplied the portrait. An earlier design used an ImageGen background edit. The current site uses the original photo converted to WebP, with a 3:4 CSS crop. The review transcript identifies assistant-to-agent exchanges. Automated browser and course checks ran locally. Serdar and a friend checked the hosted site. Serdar wrote the reflection. Codex inserted his text and clarified two facts about the CSS change and the inbox. The report includes the release metadata. Owner review of the translations is pending.
 
 **Owner review and signature:** pending.
