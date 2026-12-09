@@ -1,0 +1,203 @@
+{
+  "ok": false,
+  "counts": {
+    "PASS": 18,
+    "FAIL": 8,
+    "ERROR": 0
+  },
+  "total": 26,
+  "rows": [
+    {
+      "id": "W1",
+      "title": "site/: an entry page and a README",
+      "verdict": "PASS",
+      "message": "site/index.html, site/README.md"
+    },
+    {
+      "id": "W2",
+      "title": "site/ is clean: no .env, node_modules, nested .git or keys; under 25 MB",
+      "verdict": "PASS",
+      "message": "clean, 0.3 MB"
+    },
+    {
+      "id": "W3",
+      "title": "no student ID or phone number in site/ or in the public URL",
+      "verdict": "PASS",
+      "message": "no student ID or phone number found"
+    },
+    {
+      "id": "W4",
+      "title": "site/: AGENTS.md or an equivalent: scope, commands, conventions, acceptance criteria",
+      "verdict": "PASS",
+      "message": "site/AGENTS.md covers scope, commands, conventions, acceptance criteria"
+    },
+    {
+      "id": "W5",
+      "title": "site/: English and two more languages declared",
+      "verdict": "PASS",
+      "message": "languages: en, kk, ru"
+    },
+    {
+      "id": "W6",
+      "title": "site/: UTF-8, a page title, an alt text on every image",
+      "verdict": "PASS",
+      "message": "UTF-8, a title, every image with alt"
+    },
+    {
+      "id": "D1",
+      "title": "design/: a use-case or sequence and a component or class diagram, as source",
+      "verdict": "PASS",
+      "message": "2 diagram source(s): design/components.puml, design/sequence.mmd"
+    },
+    {
+      "id": "D2",
+      "title": "design/: desktop and mobile wireframes",
+      "verdict": "PASS",
+      "message": "desktop and mobile wireframes"
+    },
+    {
+      "id": "E1",
+      "title": "evidence/: launch screenshots, desktop and mobile",
+      "verdict": "FAIL",
+      "message": "no real screenshot evidence/launch-desktop or launch-mobile.png"
+    },
+    {
+      "id": "E2",
+      "title": "evidence/: one screenshot per language",
+      "verdict": "FAIL",
+      "message": "evidence/lang-<code>.png for three languages (found none)"
+    },
+    {
+      "id": "A1",
+      "title": "ai-evidence.md: 6+ complete exchanges covering the six phases",
+      "verdict": "PASS",
+      "message": "7 exchanges, all six phases"
+    },
+    {
+      "id": "L1",
+      "title": "report 1: platform (free), assistant, model, stack, languages, hosting",
+      "verdict": "FAIL",
+      "message": "section 1 needs: the plan must be free, and say so"
+    },
+    {
+      "id": "L2",
+      "title": "report 2.1-2.2: the baseline; 8+ FR; 6+ NFR covering the seven qualities",
+      "verdict": "PASS",
+      "message": "baseline, 8 FR, 7 NFR, seven qualities"
+    },
+    {
+      "id": "L3",
+      "title": "report 2.3: 6+ stories; Given / When / Then criteria for each",
+      "verdict": "PASS",
+      "message": "6 stories, 6 criteria"
+    },
+    {
+      "id": "L4",
+      "title": "report 2.4-2.5: a prioritized backlog in 2+ iterations; checkpoints CP1-CP5",
+      "verdict": "FAIL",
+      "message": "section 2.5: the date, the commit hash and what changed for CP4, CP5"
+    },
+    {
+      "id": "L5",
+      "title": "report 3: inventory with sources, details classified, five risks, contact",
+      "verdict": "PASS",
+      "message": "6 items, 6 details, five risks, contact"
+    },
+    {
+      "id": "L6",
+      "title": "report 4: sitemap, wireframes, diagrams, architecture, 2+ decisions, reuse",
+      "verdict": "PASS",
+      "message": "sitemap, wireframes, diagrams, architecture, 3 decisions, reuse"
+    },
+    {
+      "id": "L7",
+      "title": "report 5: the first output's commit, the initial prompt, the clean-up",
+      "verdict": "PASS",
+      "message": "first output c409a78, prompt, clean-up"
+    },
+    {
+      "id": "L8",
+      "title": "report 6: 8+ elements in every language; review and encoding",
+      "verdict": "PASS",
+      "message": "9 elements in three languages, review and encoding"
+    },
+    {
+      "id": "L9",
+      "title": "report 7.1: every acceptance criterion traced to a test and a result",
+      "verdict": "PASS",
+      "message": "6 criteria traced"
+    },
+    {
+      "id": "L10",
+      "title": "report 7.2: 12+ executed tests in the nine categories",
+      "verdict": "FAIL",
+      "message": "section 7.2: no test in: deployed-site"
+    },
+    {
+      "id": "L11",
+      "title": "report 7.3-7.4: automated checks with output; a test with another person",
+      "verdict": "FAIL",
+      "message": "section 7.4: a test with another person: what they tried, found, and what you corrected"
+    },
+    {
+      "id": "L12",
+      "title": "report 7.5: HTTPS, validation, secrets, authentication, failure, backup",
+      "verdict": "PASS",
+      "message": "six areas reviewed"
+    },
+    {
+      "id": "L13",
+      "title": "report 8: context, the review prompt, 3 accepted / 1 corrected / 1 rejected",
+      "verdict": "PASS",
+      "message": "context, review prompt, 4 / 1 / 1"
+    },
+    {
+      "id": "L14",
+      "title": "report 9.1-9.2: URL over HTTPS, commit, tag, date; checks on the deployed site",
+      "verdict": "FAIL",
+      "message": "section 9.1: the public URL; 9.1: the final commit hash; 9.1: release tag, launch date; 9.2: PASS or FAIL for every language, every navigation, every asset, every form, mobile"
+    },
+    {
+      "id": "L15",
+      "title": "report 10: the reflection, 400-600 words",
+      "verdict": "FAIL",
+      "message": "section 10: 0 words, the task asks for 400-600"
+    }
+  ],
+  "measured": {
+    "url": null,
+    "final_commit": null,
+    "release_tag": null,
+    "site_files": 9,
+    "instruction_file": "site/AGENTS.md",
+    "languages": [
+      "en",
+      "kk",
+      "ru"
+    ],
+    "diagrams": [
+      "design/components.puml",
+      "design/sequence.mmd"
+    ],
+    "language_screenshots": [],
+    "exchanges": 7,
+    "functional_requirements": 8,
+    "nonfunctional_requirements": 7,
+    "user_stories": 6,
+    "acceptance_criteria": 6,
+    "ac_ids": [
+      "AC-01",
+      "AC-02",
+      "AC-03",
+      "AC-04",
+      "AC-05",
+      "AC-06"
+    ],
+    "tests": 15,
+    "tests_passed": 15,
+    "suggestions_accepted": 4,
+    "suggestions_corrected": 1,
+    "suggestions_rejected": 1,
+    "reflection_words": 0
+  }
+}

@@ -1,0 +1,112 @@
+.php-portfolio .mast {
+  display:flex;
+  flex-wrap:wrap;
+  min-height:4.75rem;
+  gap:.65rem;
+  padding:.65rem .6rem;
+}
+.php-portfolio .course-panel { margin-top:1.25rem; }
+.php-portfolio .course-panel .search { margin-top:1rem; }
+
+.page-heading {
+  padding-block:var(--section-space);
+  border-bottom:1px solid var(--edge);
+}
+.page-heading h1 {
+  font-size:clamp(2.2rem,6vw,5.2rem);
+  letter-spacing:-.075em;
+  overflow-wrap:anywhere;
+  margin:0;
+  line-height:1.04;
+}
+.page-body {
+  padding-block:var(--section-space);
+  min-height:40vh;
+}
+.detail-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1rem;
+}
+.detail-grid .panel { padding-bottom:1rem; border-bottom:1px solid var(--edge); }
+.detail-grid h2 { font-size:1.125rem; }
+.detail-grid .panel,.detail-grid > section { min-width:0; }
+.detail-grid p,.prose p,.message p {
+  color:var(--muted);
+  line-height:1.65;
+  margin-top:.7rem;
+}
+.prose { max-width:64ch; }
+.page-link { margin:1rem 0; }
+.page-link a,.prose a,.contact-form a,.php-footer a {
+  color:var(--accent);
+  text-decoration:underline;
+  text-underline-offset:.24em;
+}
+.contact-form {
+  display:grid;
+  gap:.65rem;
+  max-width:36rem;
+  margin:1rem 0;
+}
+.contact-form input:not([type="hidden"]),.contact-form textarea {
+  padding:.75rem;
+  width:100%;
+  color:var(--text);
+  background:var(--panel);
+  border:1px solid var(--control-edge);
+  border-radius:.5rem;
+  font:inherit;
+}
+.contact-form textarea { resize:vertical; }
+.php-portfolio button {
+  padding:.6rem .8rem;
+  border:1px solid var(--control-edge);
+  border-radius:.2rem;
+  background:var(--panel);
+  color:var(--text);
+  cursor:pointer;
+}
+.php-portfolio button.primary { background:var(--button); color:var(--button-text); justify-self:start; }
+.php-portfolio .menu-toggle {
+  display:grid;
+  place-items:center;
+  inline-size:2.5rem;
+  block-size:2.5rem;
+  padding:0;
+  border-radius:.6rem;
+  color:var(--accent);
+}
+.menu-toggle svg { width:1.3rem; height:1.3rem; }
+.menu-toggle svg path { transform-origin:12px 12px; }
+.php-portfolio .menu-toggle[aria-expanded="true"] { background:var(--pressed); }
+.menu-toggle[aria-expanded="true"] .menu-line-top { transform:rotate(45deg) translateY(4px); }
+.menu-toggle[aria-expanded="true"] .menu-line-bottom { transform:rotate(-45deg) translateY(-4px); }
+@media (prefers-reduced-motion: no-preference) {
+  .menu-toggle svg path { transition:transform 170ms ease; }
+}
+.notice { padding:.85rem 1rem; margin:1rem 0; border:1px solid var(--edge); }
+.error-message { padding-left:2rem; border-left:3px solid var(--error-edge); }
+.admin-bar { margin-bottom:1rem; }
+.message { margin:.75rem 0; overflow-wrap:anywhere; }
+.message-body { white-space:pre-wrap; }
+.message form { margin-top:1rem; }
+.php-footer { display:flex; gap:1.25rem; flex-wrap:wrap; }
+
+@media(max-width:860px) {
+  .php-portfolio .mast nav { order:5; flex-basis:100%; }
+  .php-portfolio .mast .head-tools { margin-inline-start:auto; }
+  .php-portfolio .mast { position:relative; }
+  html { scroll-padding-top:1rem; }
+}
+@media(max-width:560px) {
+  .detail-grid { grid-template-columns:1fr; }
+  .php-portfolio .mast { min-height:3.5rem; gap:.35rem; padding:.45rem .4rem; }
+  .php-portfolio .mast .head-tools { gap:.3rem; }
+  .php-portfolio .mast .locales a { padding-inline:.27rem; }
+}
+@media (hover: hover) {
+  .php-portfolio button:enabled:hover { background:var(--hover); }
+  .php-portfolio button.primary:enabled:hover { background:var(--button-hover); }
+}
+.php-portfolio button:enabled:active { opacity:.82; }

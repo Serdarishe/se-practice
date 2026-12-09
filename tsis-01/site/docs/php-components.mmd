@@ -1,0 +1,29 @@
+classDiagram
+    class Entry {
+        routes
+        contactAction()
+        adminAction()
+    }
+    class Bootstrap {
+        database()
+        csrfValid()
+        withinLimit()
+        preferredLanguage()
+    }
+    class Pages {
+        renderPage()
+    }
+    class Dictionaries {
+        kk
+        ru
+        en
+    }
+    class Storage {
+        messages
+        contact_attempts
+        login_attempts
+    }
+    Entry --> Bootstrap
+    Entry --> Pages
+    Pages --> Dictionaries
+    Bootstrap --> Storage

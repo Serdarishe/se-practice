@@ -1,7 +1,7 @@
 # TSIS #01 — Report: Vibe-Coded Personal Website
 
 **Name:** Serdar Dundar
-**Group:**
+**Group:** Monday, 16:00–19:00
 **Date:** 2026-12-07
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
@@ -16,9 +16,9 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Vibe-coding platform and plan | Codex desktop using existing access. No purchase for this project. Account plan requires owner verification. |
 | Assistant | Codex |
 | Exact model | GPT-6 (exact variant not displayed) |
-| Stack | Static HTML, CSS and vanilla JavaScript with native details and Canvas 2D. |
+| Stack | PHP 8, PDO and MySQL or MariaDB, plus CSS and vanilla JavaScript. A static edition supports direct file preview. |
 | Languages | Kazakh kk, Russian ru and English en |
-| Hosting | InfinityFree free subdomain and HTTPS planned. |
+| Hosting | Free InfinityFree subdomain `serdar-dundar.great-site.net`. The owner opened the Russian homepage of the initial upload in Chrome. The final release still needs verification. |
 
 ## 2. Task 1 — requirements baseline and Agile plan
 
@@ -26,7 +26,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | Topic | Baseline |
 | --- | --- |
-| Target audience | Classmates, instructors and collaborators interested in Serdar’s CS studies. |
+| Target audience | Classmates, instructors and collaborators interested in Serdar’s studies and projects. |
 | User goals | Identify the author, inspect coursework, distinguish experience from goals and reach the public profile. |
 | Scope | One responsive portfolio with three languages, searchable coursework, profile and interests. |
 | Constraints | Free hosting, HTTPS, only owner-supplied facts, no third-party photos or tracking. |
@@ -80,20 +80,20 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
-| Profile and structure | US-01, US-06 | must | 1 | Planned |
-| Course explorer and visual composition | US-02, US-03, US-05 | must | 1 | Planned |
-| Language and interaction review | US-04, NFR-03 | must | 2 | Planned |
+| Profile and structure | US-01, US-06 | must | 1 | Implemented locally |
+| Course explorer and visual composition | US-02, US-03, US-05 | must | 1 | Implemented locally |
+| Language and interaction review | US-04, NFR-03 | must | 2 | Implemented locally |
 | Public launch verification | NFR-05 | must | 2 | Requires hosting |
 
 ### 2.5 Checkpoints
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | 2026-12-07 | Local checkpoint being prepared | GitHub profile approved | Set baseline and disclosure decisions before writing site code. |
-| CP2 Design |  |  |  |  |
-| CP3 Prototype |  |  |  |  |
-| CP4 Quality |  |  |  |  |
-| CP5 Launch |  |  |  |  |
+| CP1 Requirements | 2026-12-07 | 8480ed7 | Public GitHub contact confirmed | Recorded baseline, backlog, stories and privacy decisions. Local history only. |
+| CP2 Design | 2026-12-07 | 7e07324 | — | Added desktop/mobile wireframes and editable sequence/component sources. |
+| CP3 Prototype | 2026-12-07 | c409a78, 401f406 | — | Preserved original HTML, then recorded its prompt and risks. |
+| CP4 Quality | 2026-12-07 | Uncommitted working tree | Owner will commit manually in VS Code. | Added three editions, artwork, search, tests and review evidence. A friend tested the hosted site later. Owner translation review is pending. |
+| CP5 Launch | 2026-12-10 |  | — | Published the site on the free subdomain, configured the contact form and captured the desktop, phone and language screenshots. Release metadata is pending. |
 
 ## 3. Task 2 — content, privacy and ethics
 
@@ -101,12 +101,13 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | Item | kk | ru | en | Source and owner | Licence or permission |
 | --- | --- | --- | --- | --- | --- |
-| Name, CS studies and dates | planned | planned | planned | Serdar Dundar, supplied profile and chat | Owner provided for this portfolio. |
-| Eight course descriptions | planned | planned | planned | Serdar Dundar, supplied profile and chat | Owner provided for this portfolio. |
-| Teaching experience and languages | planned | planned | planned | Serdar Dundar, supplied profile and chat | Owner provided for this portfolio. |
-| Hobbies and career direction | planned | planned | planned | Serdar Dundar, supplied profile and chat | Owner provided for this portfolio. |
-| Contact profile | planned | planned | planned | Serdar Dundar, supplied profile and chat | Owner provided for this portfolio. |
-| Abstract landscape and monogram | n/a | n/a | n/a | Original procedural artwork for this site | Project-generated; no reference pixels reused. |
+| Name, education and dates | yes | yes | yes | Serdar Dundar, supplied profile and programme confirmation | The portfolio uses Computer Technology and Software, the English name in the [KBTU programme list](https://kbtu.edu.kz/images/price_2025_2026_kbtu_2.pdf). |
+| Eight course descriptions | yes | yes | yes | Serdar Dundar, supplied profile and chat | Owner provided for this portfolio. |
+| Teaching experience and languages | yes | yes | yes | Serdar Dundar, supplied profile and chat | Owner provided for this portfolio. |
+| Hobbies and career direction | yes | yes | yes | Serdar Dundar, supplied profile and chat | Owner provided for this portfolio. |
+| Contact profile | yes | yes | yes | Serdar Dundar, supplied profile and chat | Owner provided for this portfolio. |
+| Portrait | n/a | n/a | n/a | Original photo supplied by Serdar Dundar | Supplied for this portfolio. The site uses a 3:4 crop. |
+| Monogram and icons | n/a | n/a | n/a | Original artwork for this site | Project-generated. |
 
 ### 3.2 Personal details
 
@@ -116,7 +117,8 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Coursework and teaching period | public | Explain experience without grades or employer identities. |
 | Languages, music, games, aquarium fish and vehicles | public | Owner supplied these personal interests. |
 | GitHub profile | public | Serdar approved this contact in chat. |
-| School, awards and named projects | omitted | No verified facts supplied. |
+| Folva, ProjectHUB and participation in three hackathons | public | Serdar supplied the names and count. The local project source confirms the descriptions and technology choices. Folva commits f2c5134 and 3907f6b record the work on the spending indicator. |
+| School, awards, individual contribution to ProjectHUB and hackathon outcomes | omitted | Details awaiting confirmation. |
 | Student ID, grades, phone, address, credentials and documents | omitted | Unnecessary for a public portfolio. |
 
 ### 3.3 Privacy and ethical risks
@@ -131,13 +133,21 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 ### 3.4 Contact method
 
-Serdar approved https://github.com/Serdarishe. A profile link lets visitors choose to leave the portfolio. The site needs no contact database or private email address.
+Serdar approved https://github.com/Serdarishe for both editions. The static preview uses GitHub as its contact method. In the PHP edition, the form saves the visitor’s name, email address, message and submission time in MySQL. Only the signed-in site owner can read or delete those messages through the private inbox. The privacy page explains what the form stores and how to request deletion.
 
 ## 4. Task 3 — software design and UML
 
 ### 4.1 Sitemap and wireframes
 
-Home `#overview` → `#studies` (search and expand coursework) → `#profile` (teaching, languages, interests and direction) → `#contact` (GitHub and privacy).
+```text
+Portfolio — index.html (ru), kk.html, en.html
+├── #overview   Name, degree, university city and study period
+├── #studies    Filterable list of eight expandable subjects
+├── #projects   Folva, ProjectHUB and hackathon participation
+├── #profile    Teaching experience, languages, technical interests and future plans
+│   └── Beyond coursework: music and interests
+└── #contact    GitHub and visitor privacy
+```
 
 | Wireframe | File in design/ |
 | --- | --- |
@@ -153,27 +163,29 @@ Home `#overview` → `#studies` (search and expand coursework) → `#profile` (t
 
 ### 4.3 Architecture
 
-| Area | Design |
+| Area | Released local design |
 | --- | --- |
-| Page or component structure | Semantic header, hero with original landscape, coursework explorer, personal profile and footer. |
-| Navigation | Anchor links target stable section IDs, with a skip link for keyboard visitors. |
-| Language switching | A validated locale selects equivalent text keys. Stable course IDs preserve disclosure state. |
-| Storage | Read language from URL; queries stay in the browser and never leave the page. |
+| Page or component structure | One template generates ru, kk and en HTML. CSS and JavaScript are shared. Header, hero, facts, course explorer, profile and footer have identical section anchors. |
+| Navigation | Native section links and a sticky language switch. Keyboard users can skip the header; the first hero button jumps to coursework. |
+| Language switching | Translated static files carry their own lang, title and description. The controller attaches the section fragment to locale links. It transfers only expanded course IDs to the next same-tab page. |
+| Storage | Session storage is best-effort and transient. Search strings stay in the input. No cookies, visitor accounts, server-side storage or analytics in the site source. |
+
+CP4 introduced generated pages so that every edition stays readable without scripts. The owner later removed the mountain grid from the hero. The hero now shows a portrait supplied by Serdar alongside the introduction. The earlier illustration is in `design/terrain.webp`.
 
 ### 4.4 Design decisions
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | One static document | Three separately maintained pages | Shared anchors reduce drift; translation updates require a small script. |
-| 2 | Procedural terrain inspired by the university city | A downloaded photograph | Original visual requires no photo rights; cap drawing work and respect motion preferences. |
-| 3 | Public GitHub contact | Collect messages in a form | No inbox to maintain; contacting Serdar involves another website. |
+| 1 | Generate three pages from one template | Client-only translations | Adds a build step for editors. Every locale has accessible body text and metadata in its HTML response. |
+| 2 | Use a CSS gradient in the hero | Keep the earlier mountain illustration | The first screen loads without a background image and puts more emphasis on the introduction. |
+| 3 | Use the approved GitHub profile | Run a contact inbox | The visitor leaves the site; no private message data is collected by the portfolio. |
 
 ### 4.5 Reused components
 
 | Component | Where used | Licence |
 | --- | --- | --- |
-| System typeface | All text | Provided by visitor's OS, no font file redistributed. |
-| Original interface artwork and CSS | Landscape, panels and controls | Created for this project. No third-party template, font or icon package bundled. |
+| Onest and system fallback | All text | Onest regular and bold are served locally under the SIL Open Font License, included in `site/ONEST-LICENSE.txt`. |
+| Original interface artwork and CSS | Monogram, panels and controls | Created for this project. No third-party template or icon package bundled. |
 
 ## 5. Task 4 — vibe-coded implementation
 
@@ -191,187 +203,175 @@ Risks at CP3 included missing locale selection and course search, untested narro
 
 ### 5.2 Clean-up of the generated code
 
-What you looked for, and what you found and removed. `none found` is a result when you say how you
-looked.
-
-| Looked for | What I found and removed |
+| Looked for | What was found and changed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
-
----
+| Unused code | Removed an unreachable heading fallback after moving the heading into the dictionaries. |
+| Placeholder text | Checked generated text against the source course list. Each of the eight native disclosures has a real description. |
+| Fabricated claims | Reconciled teaching dates and course descriptions with the supplied profile. The portfolio names Folva and ProjectHUB and records participation in three hackathons. Roles, technologies, results and language proficiency levels await confirmation. |
+| Exposed secrets | Only the public GitHub profile appears in the page. The course checker separately scans site files. |
+| Unnecessary packages | The hosted files use no packages or CDN. Rendering the artwork and automated QA are local development tasks. |
 
 ## 6. Task 5 — the three-language experience
 
 ### 6.1 Essential elements in every language
 
-At least eight rows. **Kind:** `navigation`, `button`, `validation`, `metadata` or `content`: the
-first four each at least once. Use the columns of your three languages.
-
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Home | navigation | Басты бет | Главная | Overview |
+| Studies | navigation | Пәндер | Учёба | Coursework |
+| Hero action | button | Пәндерді көру | Посмотреть предметы | Explore coursework |
+| Search | content | Пәнді іздеу | Найти предмет | Find a subject |
+| Clear | button | Іздеуді тазарту | Очистить поиск | Clear search |
+| No matches | validation | Пән табылмады. Басқа сөзді енгізіп көріңіз. | Предметы не найдены. Попробуй другое слово. | No subjects found. Try a different word. |
+| Title suffix | metadata | Жеке портфолио | Личное портфолио | Personal portfolio |
+| Contact | content | Байланыс | Контакт | Contact |
+| Languages | content | Сөйлейтін тілдерім | Языки общения | Languages I speak |
 
 ### 6.2 Review and encoding
 
-| | |
+| Area | Evidence |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
-
----
+| How I reviewed the translations | Assistant drafted and compared copies with source facts and checked dictionary-to-page parity. Student language review is pending. |
+| How the switch keeps the visitor on the same page | It carries the current section as a fragment to the matching static locale and restores course IDs from session storage. T-07 and T-15 cover this. |
+| lang attribute per language | ru, kk and en are set by the page generator. |
+| UTF-8 and Kazakh letters checked on the deployed site | Local UTF-8 text was verified in Chrome and WebKit. Hosted font rendering awaits the public URL. |
 
 ## 7. Task 6 — testing, security and quality
 
 ### 7.1 Traceability
 
-Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
-
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-01 | T-01 | PASS |
+| AC-02 | FR-02, FR-04, NFR-03 | T-02, T-10 | PASS |
+| AC-03 | FR-03, NFR-05 | T-03, T-04, T-13 | PASS |
+| AC-04 | FR-07, NFR-07 | T-06, T-07, T-15 | PASS |
+| AC-05 | NFR-01, NFR-02 | T-08 | PASS |
+| AC-06 | FR-08, NFR-04 | T-05, T-10, T-13 | PASS |
 
 ### 7.2 Executed tests
 
-At least 12. **Category:** navigation, language switching, responsive layout, links, forms,
-accessibility, browser compatibility, error handling, deployed-site: all nine at least once.
-**Result:** `PASS` or `FAIL`, as observed.
-
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | navigation | Open the Russian homepage | Name, university and study dates appear | Verified H1, university and 2024–2028. | PASS | Chrome |
+| T-02 | navigation | Activate coursework then expand Java with Enter | URL targets studies and shows Java scope | Course anchor reached; Enter opened the Java scope. | PASS | Chrome |
+| T-03 | forms | Enter PYTHON | Django is the only match | One Django result matched a term in its description. | PASS | Chrome |
+| T-04 | error handling | Enter zzzz and clear the input | Empty feedback, eight restored and focus kept | Empty message displayed; clear restored eight rows and input focus. | PASS | Chrome |
+| T-05 | links | Resolve every fragment and inspect contact in each locale | All targets exist, approved URL is exact | All internal anchor IDs resolve and the approved GitHub destination matches in three pages. | PASS | Chrome |
+| T-06 | language switching | Compare DOM to locale sources | Matching metadata, labels, titles and messages | Metadata, course names, headings, search and empty messages match three UTF-8 dictionaries. | PASS | Chrome |
+| T-07 | language switching | Expand Java and switch RU → KK → EN at 390px | Same section and disclosure, heading visible | RU → KK → EN retained #studies, expanded Java and visible heading. | PASS | Chrome 390px |
+| T-08 | responsive layout | Inspect each language at four widths | No horizontal overflow, correct column count | All 12 viewport/locale combinations fit; one/two-column layouts confirmed. | PASS | Chrome |
+| T-09 | accessibility | Use first Tab, Enter and reduced motion | Visible skip action, animation disabled | First Tab reached the skip link; Enter navigated; reduced-motion disabled hero animation. | PASS | Chrome |
+| T-10 | error handling | Turn off scripts and use Kazakh page | Content, disclosures and external contact still work | Kazakh content, native Java disclosure, languages and contact available with JS off. | PASS | Chrome, JS disabled |
+| T-11 | links | Fetch initial assets over local HTTP | All succeed, under 500 KB total | Five assets returned 200. Total 291300 bytes. | PASS | Chrome request client |
+| T-12 | browser compatibility | Search and change language in WebKit | Django result and English page | WebKit 26.5 filtered Kazakh coursework and navigated to English. | PASS | WebKit |
+| T-13 | forms | Search for literal angle brackets | No requests, errors or markup injection | Search produced zero requests or runtime exceptions. Input remained plain text. | PASS | Chrome |
+| T-14 | accessibility | Run axe WCAG 2/2.1 A/AA tags on three pages | Zero reported violations | All three locales returned zero WCAG A/AA violations in the automated scan. | PASS | axe-core 4.10.3 / Chrome |
+| T-15 | navigation | Scroll to bottom and switch language | Contact fragment retained | Locale switch at the bottom of the page retained the contact section. | PASS | Chrome 1440px |
+| T-16 | deployed-site | Open the assigned InfinityFree URL over HTTPS | The live portfolio loads with a trusted HTTPS certificate | The owner’s browser displayed InfinityFree’s DNS Resolution Error after upload. A later request from the audit environment also could not resolve the hostname. | FAIL | Owner’s Chrome on Windows, then curl on 2026-12-10 |
+| T-17 | deployed-site | Open the updated Russian homepage on InfinityFree | The public page shows the revised Folva introduction, portrait and new theme icon | The owner’s screenshot shows all three on `serdar-dundar.great-site.net/ru/`. | PASS | Owner’s Chrome on Windows, 2026-12-10 |
+| T-18 | deployed-site | Request `/app/config.example.php` on InfinityFree | A visitor cannot reach the configuration template | The owner’s browser was redirected to InfinityFree’s 403 Forbidden page. | PASS | Owner’s Chrome on Windows, 2026-12-10 |
+| T-19 | forms, deployed-site | Submit a test contact message and sign in to the owner inbox | The inbox displays the message written through the public form | The owner’s screenshot shows the test message in the Russian inbox on InfinityFree after sign-in. Deletion and logged-out access were not observed in this run. | PASS | Owner’s Chrome on Windows, 2026-12-10 (Almaty) |
+| T-20 | language switching, deployed-site | Open the public English and Kazakh homepage routes | Both show localized navigation and introductory copy | Owner screenshots show the correct active language, navigation and introductory text at `/en/` and `/kk/`. See evidence/lang-en.png and evidence/lang-kk.png. T-17 covers the Russian homepage. | PASS | Owner’s Chrome on Windows |
+| T-21 | responsive layout, deployed-site | Open the public Russian homepage on the owner’s phone | Header, introduction and portrait look centered within the mobile viewport | The page fit the phone, but the angled portrait and offset shadow looked skewed. Retested in T-22. | FAIL | Owner’s iPhone on mobile data |
+| T-22 | responsive layout, deployed-site | Reload the Russian homepage on the phone after uploading the mobile layout and versioned CSS | The closed header fits one row, the menu icon is visible and the portrait is upright | The owner’s screenshot shows all three on the public mobile homepage. See evidence/launch-mobile.png. | PASS | Owner’s iPhone on mobile data, 2026-12-10 (Almaty) |
+
+T-01 through T-15 cover the static preview. The PHP edition was also checked locally on PHP 8.4.28 and MariaDB 11.4.10. The HTTP tests passed on all 21 localized pages and three localized 404s. They verified root language negotiation, form validation and preserved input, CSRF, network rate limits, owner login and session rotation, message output escaping, deletion, logout and rejection of unauthenticated inbox access. Chrome verified twelve viewport and language combinations, the keyboard menu, theme persistence, language-switch routes and coursework search. T-16 records the separate public HTTPS attempt.
 
 ### 7.3 Automated checks
 
-The tool, what it checked, and its real output or score.
-
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| Playwright | Real browser interactions, static files and four viewport widths | 15 local checks passed. See evidence/local/browser-results.json. |
+| axe-core 4.10.3 | WCAG 2 and 2.1 A/AA automated checks | Zero violations for each language. Each scan reported 26 passed rules and two rules requiring manual inspection, including contrast. |
+| Course checker and validator | Repository structure and declared facts | See section 9.3 and submission.yml for the current working-tree results. |
 
 ```text
-(paste here)
+PASS T-08 All 12 viewport/locale combinations fit; one/two-column layouts confirmed.
+PASS T-15 Locale switch at the bottom of the page retained the contact section.
 ```
+
+Earlier runs exposed an overflow on the Kazakh interests card at 320px. Allowing the flex child to shrink and wrapping its heading corrected it. The first network-count test included the favicon. Waiting for network idle isolates traffic caused by typing. Edge and Firefox could not launch in the local Windows sandbox, so the independent second-engine run used WebKit.
 
 ### 7.4 Manual user test
 
-With at least one other person. Their role, not their name.
-
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| A friend | The test brief asked them to open the mobile menu, go to About, find the Django course, switch languages and open Contact on the hosted site. | Serdar reported that everything worked and the friend had no difficulties. | No changes were needed based on this feedback. |
 
 ### 7.5 Security and dependability
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
-
----
+| HTTPS | Updated Russian homepage reached in the owner’s browser | T-16 records an earlier failed request. T-17 verifies the updated page on the public domain. Verify the protocol and certificate separately. |
+| Input validation | Local text filter | Course search uses string comparison. T-13 verified a literal angle bracket query and zero requests. |
+| Secret handling | Hosted directory protection checked | The PHP app uses an ignored config file. The direct request to the example file reached InfinityFree’s forbidden page in T-18. Keep the real configuration on the host. |
+| Authentication | Owner-only inbox | T-19 verified successful sign-in and message retrieval on InfinityFree. A local HTTP run verified session rotation, logout and denial of unauthenticated access. |
+| Graceful failure | Tested | T-04 covers a zero-match search. T-10 covers JS disabled. The hero text is rendered directly in HTML. |
+| Backup of source files | Working checkout | CP1–CP3 are in local Git history. The owner controls the CP4 commit and remote backup. |
 
 ## 8. Task 7 — AI workflow and agentic review
 
 ### 8.1 Context engineering
 
-What the assistant received, instead of a vague prompt.
-
-| Context | How I gave it |
+| Context | How it was given |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | Reviewed the archive and the handout against eight FR and seven NFR before writing HTML. |
+| Repository map | The agent saw the starter and the implementation checkout. The checkout was later moved to the user's VS Code folder. |
+| Constraints | Supplied profile, reference style, responsive desktop and phone layouts, privacy boundaries, free hosting and owner-confirmed GitHub. |
+| Relevant files | Initial generation used report sections 2–4. Follow-up reviews named the renderer, dictionaries, CSS, HTML and JS. |
 
 ### 8.2 The agentic review
 
-The prompt you sent the reviewing agent, exactly. It reviews the code against your requirements,
-security, accessibility and maintainability.
+The two review responses and supporting implementation exchanges are recorded in `ai-evidence.md`. Final verification prompt:
 
 ```text
-(paste here)
+Recheck the current site against requirements FR-02 and FR-07, security, accessibility and maintainability after the course-ID, sticky-header and locale-link changes. Read outputs/se-practice/tsis-01/site/app.js, site/style.css and tests/build_pages.py. State one residual limitation for the report. Do not edit files. Stay under 80 words.
 ```
 
 ### 8.3 Suggestions and decisions
 
-At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `rejected`.
-
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
-
----
+| 1 | Keep language controls reachable at the current section. | accepted | Returning to a non-sticky header changed the destination. | T-07, site/style.css |
+| 2 | Move the translated course heading into its dictionary. | accepted | The default was unreachable and split the text sources. | T-06, tests/build_pages.py |
+| 3 | Use stable course IDs across language files. | accepted | Reordering one language must not attach the wrong disclosure state. | COURSE_IDS validation; T-07 |
+| 4 | Verify that typing triggers no network requests. | corrected | An immediate request counter included the initial favicon. Wait for the document to settle before measuring search. | T-13 |
+| 5 | Add a restrictive CSP at this stage. | rejected | The site loads its own `app.js`. Search filters the course list locally, and none of the pages load third-party scripts. Check the headers and any scripts added by InfinityFree before setting the release policy. | site/index.html, site/app.js; T-11 and T-13 |
+| 6 | Handle the footer separately when tracking the section. | accepted | At the bottom the footer can remain below the visual marker. | T-15 |
 
 ## 9. Task 8 — deployment and launch
 
 ### 9.1 Launch record
 
-| | |
+| Field | Value |
 | --- | --- |
-| Public URL (https://…) | |
-| Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Public URL (https://…) | https://serdar-dundar.great-site.net/ |
+| Final commit |  |
+| Release tag |  |
+| Launch date | 2026-12-10 |
+| Hosting limitations | The owner created the free subdomain, uploaded the PHP archive and imported all three MySQL tables. The owner’s Chrome showed the revised Russian homepage on 2026-12-10. The audit environment still could not resolve the domain. The directory protection and first hosted contact-form check passed. |
+| Known limitations | With scripts disabled, switching locale opens the equivalent page at the top. Safari on an actual iPhone has not been tested. |
 
 ### 9.2 Checks on the deployed site
 
-**Result:** `PASS` or `FAIL`, on the public URL.
-
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | The three public homepages showed the expected visible language in T-17 and T-20. Language attributes and navigation across inner pages remain to be tested on the host. |
+| Every navigation path | Not run | Russian home and Projects loaded on desktop. See evidence/lang-ru.png and evidence/launch-desktop.png. Other paths still need checks. |
+| Every asset (images, fonts, styles) | Not run | The Russian homepage screenshot shows basic assets loaded. The asset inventory still needs a hosted check. |
+| Every form | Not run | T-19 verified submission and owner sign-in in Russian. Hosted checks for validation, the remaining languages, deletion and logout are pending. |
+| Mobile layout | PASS | T-22 confirmed the corrected closed header and portrait on the hosted Russian homepage. Local Chrome and WebKit checks covered all three languages at 320, 375, 393 and 1440 px, including menu opening and focus return on Escape. The phone screenshot does not show the open menu. |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
-Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run is clean.
-
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L1 | The billing plan for the owner’s existing Codex access has not been verified. No purchase was made during this work. |
+| L4 | The owner requested manual commits. CP4 is uncommitted and CP5 has not happened. |
+| L14 | Hosting, HTTPS checks, final hash and release tag are pending. |
 
----
+The working tree is based on local HEAD `401f406`. The declaration records the checks against this working tree. Once the owner commits it in VS Code, rerun both course tools and update the declaration for the release.
 
 ## 10. Reflection
 
@@ -383,3 +383,13 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+
+В самом начале я просто хотел сделать нормальный сайт-портфолио, который можно было бы использовать не только для сдачи задания, но и в будущем. В первой версии у меня уже были основные разделы, информация обо мне, мои навыки и проекты. Но когда я посмотрел на результат, мне не особо понравилось, как всё выглядело. Сайт был слишком обычным, и в нём не хватало чего-то личного. Поэтому я решил ещё поработать над ним, чтобы это было действительно моё портфолио, а не просто сайт, сделанный ради оценки.
+
+По ходу работы я несколько раз менял дизайн, потому что некоторые вещи в процессе выглядели не так, как я изначально представлял. Где-то менял цвета, где-то расположение элементов, а какие-то детали вообще убирал. Также решил добавить реальные скриншоты своих проектов Folva и ProjectHUB. Мне кажется, так намного лучше, потому что человек может сразу увидеть, над чем я работал. В описании Folva я отдельно написал про свой вклад в проект, чтобы было понятно, чем именно я занимался. Ещё решил сделать сайт на трёх языках: русском, казахском и английском. Это заняло дополнительное время, но я думаю, что для портфолио это полезная вещь.
+
+После того как я загрузил сайт, я решил открыть его со своего телефона. Там я заметил небольшую проблему с кнопкой меню. Сама кнопка была на месте, но значка внутри неё не было видно. Сначала было непонятно, почему так происходит, ведь стили уже были обновлены. Как оказалось, браузер всё ещё использовал старый CSS-файл, который сохранился в кеше. Чтобы исправить это, Codex добавил версию в адрес CSS-файла, благодаря чему браузер загрузил новые стили. Потом я снова открыл сайт на том же телефоне и сделал скриншот, чтобы убедиться, что проблема действительно исчезла. В итоге значок начал нормально отображаться. Хорошо, что я решил проверить сайт с телефона, иначе мог бы вообще не заметить эту ошибку.
+
+Также после публикации я проверил контактную форму. Просто написал «Тест TSIS», отправил сообщение и проверил входящие в админке сайта. Сообщение там появилось, значит, форма действительно работает. Ещё я скинул ссылку на сайт другу и попросил его посмотреть, всё ли понятно и удобно. Он сказал, что никаких проблем у него не возникло. Мне было интересно узнать мнение другого человека, потому что я сам уже привык к своему сайту и знаю, где что находится. Конечно, это не значит, что на сайте вообще нет ошибок. Можно ещё проверить его на других телефонах, браузерах и устройствах с разными размерами экрана.
+
+В целом мне понравилось работать над этим заданием, потому что в итоге у меня остался сайт, который я реально могу использовать дальше и дополнять новыми проектами. Если бы я делал всё заново, то начал бы проверять мобильную версию намного раньше. Особенно после первой публикации сайта. До этого я не особо задумывался о том, что из-за кеша пользователь может видеть старую версию сайта, даже если я уже всё исправил. Теперь буду учитывать такие моменты в следующих проектах.

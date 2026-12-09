@@ -1,0 +1,107 @@
+[
+  {
+    "id": "T-01",
+    "category": "navigation",
+    "context": "Chrome",
+    "observed": "Verified H1, university and 2024–2028.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-02",
+    "category": "navigation",
+    "context": "Chrome",
+    "observed": "Course anchor reached; Enter opened the Java scope.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-03",
+    "category": "forms",
+    "context": "Chrome",
+    "observed": "One Django result matched a term in its description.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-04",
+    "category": "error handling",
+    "context": "Chrome",
+    "observed": "Empty message displayed; clear restored eight rows and input focus.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-05",
+    "category": "links",
+    "context": "Chrome",
+    "observed": "All internal anchor IDs resolve and the approved GitHub destination matches in three pages.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-06",
+    "category": "language switching",
+    "context": "Chrome",
+    "observed": "Metadata, course names, headings, search and empty messages match three UTF-8 dictionaries.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-07",
+    "category": "language switching",
+    "context": "Chrome 390px",
+    "observed": "RU → KK → EN retained #studies, expanded Java and visible heading.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-08",
+    "category": "responsive layout",
+    "context": "Chrome",
+    "observed": "All 12 viewport/locale combinations fit; one/two-column layouts confirmed.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-09",
+    "category": "accessibility",
+    "context": "Chrome",
+    "observed": "First Tab reached the skip link; Enter navigated; reduced-motion disabled hero animation.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-10",
+    "category": "error handling",
+    "context": "Chrome, JS disabled",
+    "observed": "Kazakh content, native Java disclosure, languages and contact available with JS off.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-11",
+    "category": "links",
+    "context": "Chrome request client",
+    "observed": "Five assets returned 200. Total 291300 bytes.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-12",
+    "category": "browser compatibility",
+    "context": "WebKit",
+    "observed": "WebKit 26.5 filtered Kazakh coursework and navigated to English.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-13",
+    "category": "forms",
+    "context": "Chrome",
+    "observed": "Search produced zero requests or runtime exceptions. Input remained plain text.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-14",
+    "category": "accessibility",
+    "context": "axe-core 4.10.3 / Chrome",
+    "observed": "All three locales returned zero WCAG A/AA violations in the automated scan.",
+    "result": "PASS"
+  },
+  {
+    "id": "T-15",
+    "category": "navigation",
+    "context": "Chrome 1440px",
+    "observed": "Locale switch at the bottom of the page retained the contact section.",
+    "result": "PASS"
+  }
+]

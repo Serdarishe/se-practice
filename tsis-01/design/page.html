@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="$code">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="$meta">
+  <title>Serdar Dundar — $portfolio</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+  <script defer src="presentation.js"></script>
+</head>
+<body>
+<a class="skip" href="#overview">$skip</a>
+<header class="mast wrap glass-surface">
+  <a class="brand" href="#overview">Serdar Dundar</a>
+  <nav aria-label="$nav"><a href="#overview">$overview</a><a href="#projects">$projects</a><a href="#studies">$studies</a><a href="#profile">$profile</a></nav>
+  <div class="head-tools">
+    <div class="locales" role="group" aria-label="$language">$locale_links</div>
+    <button type="button" class="theme-toggle" aria-label="$theme_dark" aria-pressed="false" data-light="$theme_to_light" data-dark="$theme_to_dark" hidden></button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" id="overview" aria-labelledby="name" tabindex="-1">
+    <div class="hero-copy">
+      <p class="hero-role">$hero_title</p>
+      <h1 class="hero-name" id="name">Serdar Dundar</h1>
+      <p class="hero-intro">$positioning</p>
+      <div class="actions"><a class="hero-button" href="#projects">$my_projects</a><a href="https://github.com/Serdarishe">GitHub</a></div>
+    </div>
+    <figure class="hero-image">
+      <img class="hero-portrait" src="portrait.webp" width="400" height="400" fetchpriority="high" alt="$portrait_alt">
+      <figcaption>$abbr · $city</figcaption>
+    </figure>
+  </section>
+  <section class="project-section" id="projects" aria-labelledby="project-title">
+    <h2 id="project-title">$selected_projects</h2>
+    <div>
+      <div class="project-list">
+        <article class="project-entry folva">
+          <div class="project-heading"><h3>Folva</h3><p>$folva_subtitle</p></div>
+          <a class="project-preview" href="folva-preview.webp"><img src="folva-preview.webp" width="390" height="844" loading="lazy" alt="$folva_preview_alt"><span aria-hidden="true">$demo_caption</span></a>
+          <div class="project-copy"><p>$folva_description</p><p class="project-stack">React Native · Expo · TypeScript · SQLite</p><p class="project-role">$folva_role</p></div>
+        </article>
+        <article class="project-entry projecthub">
+          <div class="project-heading"><h3>ProjectHUB</h3><p>$projecthub_subtitle</p></div>
+          <a class="project-preview" href="projecthub-preview.webp"><img src="projecthub-preview.webp" width="390" height="844" loading="lazy" alt="$projecthub_preview_alt"></a>
+          <div class="project-copy"><p>$projecthub_description</p><p class="project-stack">React Native · Expo · TypeScript · Firebase</p></div>
+        </article>
+      </div>
+      <p class="hackathons">$hackathons</p>
+    </div>
+  </section>
+  <section class="profile-section" id="profile" aria-labelledby="profile-title">
+    <h2 id="profile-title">$about</h2>
+    <div class="profile-content">
+      <div class="profile-copy">
+        <p>$uni ($abbr)</p>
+        <p class="education-period">2024–2028 · $city</p>
+      </div>
+      <div class="profile-facts">
+        <section class="job">
+          <h3>$experience</h3>
+          <p>$teacher · $school</p>
+          <p class="dates">$date</p>
+        </section>
+        <section class="language-panel">
+          <h3>$languages</h3>
+          <ul class="chips">$spoken_chips</ul>
+        </section>
+      </div>
+      <section class="interests" aria-labelledby="interests-title">
+        <h3 id="interests-title">$off</h3>
+        <div class="interest-grid">
+          <div><h4>$music</h4><p>$genres</p></div>
+          <div><h4>$hobbies</h4><p>$interests</p></div>
+          <div><h4>$plans_heading</h4><p>$goal</p></div>
+        </div>
+      </section>
+    </div>
+  </section>
+  <div class="columns">
+    <section id="studies" class="panel course-panel" aria-labelledby="study-title">
+      <div class="panel-head">
+        <h2 id="study-title">$courses_heading</h2>
+        <span class="count">$course_count</span>
+      </div>
+      <div class="search" hidden>$search_svg<label class="sr" for="query">$search</label><input id="query" type="search" placeholder="$search" autocomplete="off"><button type="button" id="clear" aria-label="$clear" hidden>×</button></div>
+      <p id="results" class="sr" role="status" data-subjects="$subjects"></p>
+      <div class="courses">$course_rows</div><p id="empty" hidden>$empty</p>
+    </section>
+  </div>
+</main>
+<footer class="wrap" id="contact"><div class="foot-top"><div><h2>$contact</h2><a class="contact-link" href="https://github.com/Serdarishe">GitHub / Serdarishe</a></div><a href="#overview" class="to-top">$top</a></div><details class="privacy"><summary>$privacy_label</summary><p>$privacy</p></details></footer>
+<dialog class="preview-dialog" aria-labelledby="preview-title">
+  <div class="preview-bar"><h2 id="preview-title"></h2><form method="dialog"><button autofocus>$close_preview</button></form></div>
+  <img src="folva-preview.webp" alt="" width="390" height="844" loading="lazy">
+</dialog>
+</body></html>

@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS messages (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    body TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS contact_attempts (
+    fingerprint CHAR(64) CHARACTER SET ascii PRIMARY KEY,
+    times TEXT NOT NULL,
+    updated_at DATETIME NOT NULL,
+    INDEX (updated_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS login_attempts LIKE contact_attempts;
