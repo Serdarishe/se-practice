@@ -41,7 +41,10 @@ describe('T1-T8: the eight cases of README 3.5 (now 09:00, B1 10:00-11:00, B2 14
   });
 
   test('T5 SC2 SC6: 11:30 + 121 min -> validation error, too_long', () => {
-    expect(CASES.T5()).toEqual({ isAvailable: false, reasonCode: 'too_long', message: 'A booking can last at most 120 minutes.' });
+    expect(CASES.T5()).toEqual({
+      isAvailable: false, reasonCode: 'too_long',
+      message: '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings.',
+    });
   });
 
   test('T6 SC1 SC6: 08:00 + 30 min at 09:00 -> validation error, past_time', () => {
