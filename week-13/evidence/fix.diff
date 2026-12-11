@@ -1,19 +1,18 @@
 diff --git a/week-13/app/src/availability.js b/week-13/app/src/availability.js
-index a2bd0e7..e04d00c 100644
+index a2bd0e7..da4f6f1 100644
 --- a/week-13/app/src/availability.js
 +++ b/week-13/app/src/availability.js
-@@ -26,7 +26,8 @@ function toMinutes(bookings) {
+@@ -26,7 +26,7 @@ function toMinutes(bookings) {
  function messageFor(reasonCode, request) {
    switch (reasonCode) {
      case 'past_time':    return 'Choose a start time later than now (' + formatTime(request.now) + ').';
 -    case 'too_long':     return 'A booking can last at most 120 minutes.';
-+    case 'too_long':     return (request.end - request.start) + ' minutes is too long: a booking can last at most 120 minutes. '
-+                          + 'Choose 120 minutes or less, or split it into two bookings.';
++    case 'too_long':     return (request.end - request.start) + ' minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less.';
      case 'room_blocked': return ROOM_NAME + ' is blocked.';
      case 'overlap': {
        const hit = checkBooking(request).booking;
 diff --git a/week-13/app/src/availability.test.js b/week-13/app/src/availability.test.js
-index 3c9142e..0ba801b 100644
+index 3c9142e..23ab2c7 100644
 --- a/week-13/app/src/availability.test.js
 +++ b/week-13/app/src/availability.test.js
 @@ -41,7 +41,10 @@ describe('T1-T8: the eight cases of README 3.5 (now 09:00, B1 10:00-11:00, B2 14
@@ -23,12 +22,12 @@ index 3c9142e..0ba801b 100644
 -    expect(CASES.T5()).toEqual({ isAvailable: false, reasonCode: 'too_long', message: 'A booking can last at most 120 minutes.' });
 +    expect(CASES.T5()).toEqual({
 +      isAvailable: false, reasonCode: 'too_long',
-+      message: '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings.',
++      message: '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less.',
 +    });
    });
  
    test('T6 SC1 SC6: 08:00 + 30 min at 09:00 -> validation error, past_time', () => {
-@@ -92,3 +95,18 @@ describe('Rule order and rule 1 details (README 3.3)', () => {
+@@ -92,3 +95,19 @@ describe('Rule order and rule 1 details (README 3.3)', () => {
      expect(checkAvailability({ start: '11:30', durationMinutes: '60', roomBlocked: true, now: NOW }).reasonCode).toBe('room_blocked');
    });
  });
@@ -41,6 +40,7 @@ index 3c9142e..0ba801b 100644
 +    expect(r.message).toContain('121 minutes');            // what was entered
 +    expect(r.message).toContain('at most 120 minutes');    // the limit
 +    expect(r.message).toContain('Choose 120 minutes or less'); // what to do
++    expect(r.message).not.toContain('split'); // review on #22: splitting is not a safe advice
 +  });
 +
 +  test('C2: 120 minutes is still available (the limit itself is allowed)', () => {
