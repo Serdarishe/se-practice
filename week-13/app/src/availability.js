@@ -26,7 +26,7 @@ function toMinutes(bookings) {
 function messageFor(reasonCode, request) {
   switch (reasonCode) {
     case 'past_time':    return 'Choose a start time later than now (' + formatTime(request.now) + ').';
-    case 'too_long':     return 'A booking can last at most 120 minutes.';
+    case 'too_long':     return (request.end - request.start) + ' minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less.';
     case 'room_blocked': return ROOM_NAME + ' is blocked.';
     case 'overlap': {
       const hit = checkBooking(request).booking;
