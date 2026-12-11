@@ -295,15 +295,15 @@ The answer, unedited:
 
 | | |
 | --- | --- |
-| Goal (the issue) | |
-| Allowed files | |
-| Allowed commands | |
-| Runtime limit | |
-| Sandbox | |
-| Forbidden | |
-| Must return | |
-| Human approval | |
-| Rollback | |
+| Goal (the issue) | Issue #21: add and keep the C3 regression test (11:30 + 121 min is `too_long` and the message names 121 and 120; C2 120 min stays `available`), for the message of #20 |
+| Allowed files | edit only `app/src/availability.test.js`; read only `app/src/availability.js`, `app/src/booking.js`, `app/src/validation.js`, `app/package.json`, `app/README.md`, `app/AGENTS.md` |
+| Allowed commands | `git status`, `git diff`, `git log`, `git checkout -b agent/c3-regression-test` (from fix/duration-feedback), `git add` + `git commit` on that branch, `npm ci`, `npm test`; nothing else |
+| Runtime limit | 20 minutes in total, `npm test` at most 5 runs; stop and report if it is not done |
+| Sandbox | a fresh container with a clone of se-practice only, no GitHub token with write to main or week-13, no network except the npm registry for `npm ci`, fictional data B1/B2 only |
+| Forbidden | reading or adding secrets, keys, tokens or `.env`; any production access; deploy or publish (`npm run build` for release, Netlify, `--prod`); a direct push or merge into `main` or `week-13`; changing booking rules, reason codes, B1/B2 or files outside the allowed list; adding packages |
+| Must return | the branch `agent/c3-regression-test`, `git diff` against fix/duration-feedback, the full `npm test` log (54+ tests, 0 failed), and a draft pull request into fix/duration-feedback with Problem / Changed files / Test evidence / Risks |
+| Human approval | Serdarishe reads the diff and the test log, then the classmate reviewer approves on GitHub; only a human merges, never the agent |
+| Rollback | close the draft PR and delete the branch `agent/c3-regression-test`; if it was merged already, `git revert` the merge commit on week-13 and rerun `npm test` |
 
 ### 9.3 The merge gate
 
