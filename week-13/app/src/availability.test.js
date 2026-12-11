@@ -43,7 +43,7 @@ describe('T1-T8: the eight cases of README 3.5 (now 09:00, B1 10:00-11:00, B2 14
   test('T5 SC2 SC6: 11:30 + 121 min -> validation error, too_long', () => {
     expect(CASES.T5()).toEqual({
       isAvailable: false, reasonCode: 'too_long',
-      message: '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings.',
+      message: '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less.',
     });
   });
 
@@ -104,6 +104,7 @@ describe('Week 13 regression: the 121-minute message (C2, C3)', () => {
     expect(r.message).toContain('121 minutes');            // what was entered
     expect(r.message).toContain('at most 120 minutes');    // the limit
     expect(r.message).toContain('Choose 120 minutes or less'); // what to do
+    expect(r.message).not.toContain('split'); // review on #22: splitting is not a safe advice
   });
 
   test('C2: 120 minutes is still available (the limit itself is allowed)', () => {
