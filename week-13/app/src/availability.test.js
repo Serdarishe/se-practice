@@ -95,3 +95,18 @@ describe('Rule order and rule 1 details (README 3.3)', () => {
     expect(checkAvailability({ start: '11:30', durationMinutes: '60', roomBlocked: true, now: NOW }).reasonCode).toBe('room_blocked');
   });
 });
+
+describe('Week 13 regression: the 121-minute message (C2, C3)', () => {
+  test('C3: 121 minutes is too_long and says the limit', () => {
+    const r = check('11:30', 121);
+    expect(r.reasonCode).toBe('too_long');
+    expect(r.isAvailable).toBe(false);
+    expect(r.message).toContain('121 minutes');            // what was entered
+    expect(r.message).toContain('at most 120 minutes');    // the limit
+    expect(r.message).toContain('Choose 120 minutes or less'); // what to do
+  });
+
+  test('C2: 120 minutes is still available (the limit itself is allowed)', () => {
+    expect(check('11:30', 120)).toEqual({ isAvailable: true, reasonCode: 'available', message: 'Room A-101 is available 11:30-13:30.' });
+  });
+});
