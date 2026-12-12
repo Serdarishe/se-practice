@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Учёба, опыт преподавания и интересы Сердара Дундара, студента программы «Вычислительная техника и программное обеспечение» в КБТУ.">
+  <title>Serdar Dundar — Личное портфолио</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+  <script defer src="presentation.js"></script>
+</head>
+<body>
+<a class="skip" href="#overview">К содержанию</a>
+<header class="mast wrap glass-surface">
+  <a class="brand" href="#overview">Serdar Dundar</a>
+  <nav aria-label="Основная навигация"><a href="#overview">Главная</a><a href="#projects">Проекты</a><a href="#studies">Учёба</a><a href="#profile">Обо мне</a></nav>
+  <div class="head-tools">
+    <div class="locales" role="group" aria-label="Выбор языка"><a href="kk.html" hreflang="kk" lang="kk" aria-label="Қазақша">KK</a><a href="index.html" hreflang="ru" lang="ru" aria-label="Русский" aria-current="page">RU</a><a href="en.html" hreflang="en" lang="en" aria-label="English">EN</a></div>
+    <button type="button" class="theme-toggle" aria-label="Тёмная тема" aria-pressed="false" data-light="Переключить на светлую тему" data-dark="Переключить на тёмную тему" hidden></button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" id="overview" aria-labelledby="name" tabindex="-1">
+    <div class="hero-copy">
+      <p class="hero-role">Студент КБТУ, «Вычислительная техника и программное обеспечение»</p>
+      <h1 class="hero-name" id="name">Serdar Dundar</h1>
+      <p class="hero-intro">В КБТУ изучаю Java и разработку REST API на Django. Вне занятий работал над Folva, мобильным дневником расходов.</p>
+      <div class="actions"><a class="hero-button" href="#projects">Мои проекты</a><a href="https://github.com/Serdarishe">GitHub</a></div>
+    </div>
+    <figure class="hero-image">
+      <img class="hero-portrait" src="portrait.webp" width="400" height="400" fetchpriority="high" alt="Портрет Сердара Дундара">
+      <figcaption>КБТУ · Алматы</figcaption>
+    </figure>
+  </section>
+  <section class="project-section" id="projects" aria-labelledby="project-title">
+    <h2 id="project-title">Избранные проекты</h2>
+    <div>
+      <div class="project-list">
+        <article class="project-entry folva">
+          <div class="project-heading"><h3>Folva</h3><p>Мобильный дневник расходов, доходов и дел</p></div>
+          <a class="project-preview" href="folva-preview.webp"><img src="folva-preview.webp" width="390" height="844" loading="lazy" alt="Открыть скриншот экрана «Сегодня» в Folva с демонстрационными данными"><span aria-hidden="true">Демо-данные</span></a>
+          <div class="project-copy"><p>Можно вести отдельные кошельки и смотреть расходы по дням, неделям и месяцам.</p><p class="project-stack">React Native · Expo · TypeScript · SQLite</p><p class="project-role">Мой вклад: дорабатывал индикатор дневного лимита и его реакцию на наклон телефона.</p></div>
+        </article>
+        <article class="project-entry projecthub">
+          <div class="project-heading"><h3>ProjectHUB</h3><p>Мобильный прототип для заказчиков и проектировщиков</p></div>
+          <a class="project-preview" href="projecthub-preview.webp"><img src="projecthub-preview.webp" width="390" height="844" loading="lazy" alt="Открыть скриншот первого экрана ProjectHUB"></a>
+          <div class="project-copy"><p>Заказчик может искать специалиста по разделу, а проектировщик — показать портфолио.</p><p class="project-stack">React Native · Expo · TypeScript · Firebase</p></div>
+        </article>
+      </div>
+      <p class="hackathons">Я участвовал в трёх хакатонах.</p>
+    </div>
+  </section>
+  <section class="profile-section" id="profile" aria-labelledby="profile-title">
+    <h2 id="profile-title">Обо мне</h2>
+    <div class="profile-content">
+      <div class="profile-copy">
+        <p>Казахстанско-Британский технический университет (КБТУ)</p>
+        <p class="education-period">2024–2028 · Алматы</p>
+      </div>
+      <div class="profile-facts">
+        <section class="job">
+          <h3>Опыт работы</h3>
+          <p>Преподаватель английского · Частный языковой центр</p>
+          <p class="dates">Июнь 2024 — август 2025</p>
+        </section>
+        <section class="language-panel">
+          <h3>Языки общения</h3>
+          <ul class="chips"><li>Турецкий</li><li>Русский</li><li>Казахский</li><li>Английский</li></ul>
+        </section>
+      </div>
+      <section class="interests" aria-labelledby="interests-title">
+        <h3 id="interests-title">Вне учёбы</h3>
+        <div class="interest-grid">
+          <div><h4>В моём плейлисте</h4><p>Казахский поп, классический рок и инди.</p></div>
+          <div><h4>Другие интересы</h4><p>Держу аквариумных рыбок, играю в настольные и мобильные игры. Ещё интересуюсь транспортом.</p></div>
+          <div><h4>Планы</h4><p>Хочу развиваться как инженер-программист и создавать мобильные приложения и полезные инструменты с ИИ.</p></div>
+        </div>
+      </section>
+    </div>
+  </section>
+  <div class="columns">
+    <section id="studies" class="panel course-panel" aria-labelledby="study-title">
+      <div class="panel-head">
+        <h2 id="study-title">Мои предметы</h2>
+        <span class="count">8 предметов</span>
+      </div>
+      <div class="search" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0a7 7 0 0 1 14 0 M15 15l6 6"/></svg><label class="sr" for="query">Найти предмет</label><input id="query" type="search" placeholder="Найти предмет" autocomplete="off"><button type="button" id="clear" aria-label="Очистить поиск" hidden>×</button></div>
+      <p id="results" class="sr" role="status" data-subjects="Предметов"></p>
+      <div class="courses"><details id="course-java"><summary><span>Объектно-ориентированное программирование на Java</span><span aria-hidden="true" class="expand"></span></summary><p>Классы, объекты, наследование, интерфейсы и коллекции в Java. </p></details>
+<details id="course-django"><summary><span>Веб-разработка на Django и Django REST Framework</span><span aria-hidden="true" class="expand"></span></summary><p>Серверная часть сайтов и REST API на Python, Django и Django REST Framework. </p></details>
+<details id="course-os"><summary><span>Операционные системы</span><span aria-hidden="true" class="expand"></span></summary><p>Процессы, потоки, память и файловые системы в составе операционной системы. </p></details>
+<details id="course-architecture"><summary><span>Архитектура компьютера</span><span aria-hidden="true" class="expand"></span></summary><p>Как работают процессор, память и кеш и как они влияют на производительность. </p></details>
+<details id="course-physics"><summary><span>Физика I</span><span aria-hidden="true" class="expand"></span></summary><p>Основные законы физики, начиная с механики. </p></details>
+<details id="course-equations"><summary><span>Дифференциальные уравнения</span><span aria-hidden="true" class="expand"></span></summary><p>Обыкновенные дифференциальные уравнения и методы их решения. </p></details>
+<details id="course-electrical"><summary><span>Основы электротехники I</span><span aria-hidden="true" class="expand"></span></summary><p>Анализ электрических цепей по законам Ома и Кирхгофа. </p></details>
+<details id="course-ai"><summary><span>Программная инженерия с применением ИИ</span><span aria-hidden="true" class="expand"></span></summary><p>Требования, проектирование, тестирование и ревью кода в проектах с ИИ. <span class="term">Осень 2026</span></p></details></div><p id="empty" hidden>Предметы не найдены. Попробуй другое слово.</p>
+    </section>
+  </div>
+</main>
+<footer class="wrap" id="contact"><div class="foot-top"><div><h2>Контакт</h2><a class="contact-link" href="https://github.com/Serdarishe">GitHub / Serdarishe</a></div><a href="#overview" class="to-top">Наверх</a></div><details class="privacy"><summary>Приватность</summary><p>Поиск по предметам работает в браузере. Выбранная тема сохраняется на твоём устройстве. На сайте нет аналитики и формы сбора данных. GitHub открывается на отдельном сайте.</p></details></footer>
+<dialog class="preview-dialog" aria-labelledby="preview-title">
+  <div class="preview-bar"><h2 id="preview-title"></h2><form method="dialog"><button autofocus>Закрыть</button></form></div>
+  <img src="folva-preview.webp" alt="" width="390" height="844" loading="lazy">
+</dialog>
+</body></html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Serdar Dundar’s coursework, teaching experience and interests as a Computer Technology and Software student at KBTU.">
+  <title>Serdar Dundar — Personal portfolio</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+  <script defer src="presentation.js"></script>
+</head>
+<body>
+<a class="skip" href="#overview">Skip to content</a>
+<header class="mast wrap glass-surface">
+  <a class="brand" href="#overview">Serdar Dundar</a>
+  <nav aria-label="Main navigation"><a href="#overview">Overview</a><a href="#projects">Projects</a><a href="#studies">Coursework</a><a href="#profile">Profile</a></nav>
+  <div class="head-tools">
+    <div class="locales" role="group" aria-label="Choose language"><a href="kk.html" hreflang="kk" lang="kk" aria-label="Қазақша">KK</a><a href="index.html" hreflang="ru" lang="ru" aria-label="Русский">RU</a><a href="en.html" hreflang="en" lang="en" aria-label="English" aria-current="page">EN</a></div>
+    <button type="button" class="theme-toggle" aria-label="Dark mode" aria-pressed="false" data-light="Switch to light mode" data-dark="Switch to dark mode" hidden></button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" id="overview" aria-labelledby="name" tabindex="-1">
+    <div class="hero-copy">
+      <p class="hero-role">Computer Technology and Software student at KBTU</p>
+      <h1 class="hero-name" id="name">Serdar Dundar</h1>
+      <p class="hero-intro">At KBTU I study Java and build REST APIs with Django. Outside class I’ve worked on Folva, a mobile spending diary.</p>
+      <div class="actions"><a class="hero-button" href="#projects">My projects</a><a href="https://github.com/Serdarishe">GitHub</a></div>
+    </div>
+    <figure class="hero-image">
+      <img class="hero-portrait" src="portrait.webp" width="400" height="400" fetchpriority="high" alt="Portrait of Serdar Dundar">
+      <figcaption>KBTU · Almaty</figcaption>
+    </figure>
+  </section>
+  <section class="project-section" id="projects" aria-labelledby="project-title">
+    <h2 id="project-title">Selected projects</h2>
+    <div>
+      <div class="project-list">
+        <article class="project-entry folva">
+          <div class="project-heading"><h3>Folva</h3><p>A mobile diary for expenses, income, and tasks</p></div>
+          <a class="project-preview" href="folva-preview.webp"><img src="folva-preview.webp" width="390" height="844" loading="lazy" alt="Open a screenshot of Folva’s Today screen with demo data"><span aria-hidden="true">Demo data</span></a>
+          <div class="project-copy"><p>Separate wallets organise transactions, and daily, weekly, and monthly views show spending.</p><p class="project-stack">React Native · Expo · TypeScript · SQLite</p><p class="project-role">My contribution: refined the daily spending indicator and how it responds to phone tilt.</p></div>
+        </article>
+        <article class="project-entry projecthub">
+          <div class="project-heading"><h3>ProjectHUB</h3><p>A mobile prototype for clients and building-design specialists</p></div>
+          <a class="project-preview" href="projecthub-preview.webp"><img src="projecthub-preview.webp" width="390" height="844" loading="lazy" alt="Open a screenshot of the ProjectHUB onboarding screen"></a>
+          <div class="project-copy"><p>Clients can search by discipline, and designers can show their portfolios.</p><p class="project-stack">React Native · Expo · TypeScript · Firebase</p></div>
+        </article>
+      </div>
+      <p class="hackathons">I’ve taken part in three hackathons.</p>
+    </div>
+  </section>
+  <section class="profile-section" id="profile" aria-labelledby="profile-title">
+    <h2 id="profile-title">About me</h2>
+    <div class="profile-content">
+      <div class="profile-copy">
+        <p>Kazakh-British Technical University (KBTU)</p>
+        <p class="education-period">2024–2028 · Almaty</p>
+      </div>
+      <div class="profile-facts">
+        <section class="job">
+          <h3>Experience</h3>
+          <p>English teacher · Private language centre</p>
+          <p class="dates">June 2024 – August 2025</p>
+        </section>
+        <section class="language-panel">
+          <h3>Languages I speak</h3>
+          <ul class="chips"><li>Turkish</li><li>Russian</li><li>Kazakh</li><li>English</li></ul>
+        </section>
+      </div>
+      <section class="interests" aria-labelledby="interests-title">
+        <h3 id="interests-title">Beyond coursework</h3>
+        <div class="interest-grid">
+          <div><h4>On my playlist</h4><p>Kazakh pop, classic rock and indie.</p></div>
+          <div><h4>Other interests</h4><p>I keep aquarium fish and play board games and mobile games. I also like vehicles.</p></div>
+          <div><h4>What I want to work on</h4><p>I want to grow as a software engineer working on mobile apps and practical AI tools.</p></div>
+        </div>
+      </section>
+    </div>
+  </section>
+  <div class="columns">
+    <section id="studies" class="panel course-panel" aria-labelledby="study-title">
+      <div class="panel-head">
+        <h2 id="study-title">My coursework</h2>
+        <span class="count">8 subjects</span>
+      </div>
+      <div class="search" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0a7 7 0 0 1 14 0 M15 15l6 6"/></svg><label class="sr" for="query">Find a subject</label><input id="query" type="search" placeholder="Find a subject" autocomplete="off"><button type="button" id="clear" aria-label="Clear search" hidden>×</button></div>
+      <p id="results" class="sr" role="status" data-subjects="Subjects"></p>
+      <div class="courses"><details id="course-java"><summary><span>Object-oriented programming in Java</span><span aria-hidden="true" class="expand"></span></summary><p>Classes, objects, inheritance, interfaces and collections in Java. </p></details>
+<details id="course-django"><summary><span>Web development with Django and Django REST Framework</span><span aria-hidden="true" class="expand"></span></summary><p>Server-side websites and REST APIs using Python, Django and Django REST Framework. </p></details>
+<details id="course-os"><summary><span>Operating systems</span><span aria-hidden="true" class="expand"></span></summary><p>How processes, threads, memory and file systems fit together in an operating system. </p></details>
+<details id="course-architecture"><summary><span>Computer architecture</span><span aria-hidden="true" class="expand"></span></summary><p>How the processor, memory and cache work and affect performance. </p></details>
+<details id="course-physics"><summary><span>Physics I</span><span aria-hidden="true" class="expand"></span></summary><p>Fundamental laws of physics, beginning with mechanics. </p></details>
+<details id="course-equations"><summary><span>Differential equations</span><span aria-hidden="true" class="expand"></span></summary><p>Ordinary differential equations and methods for solving them. </p></details>
+<details id="course-electrical"><summary><span>Fundamentals of electrical engineering I</span><span aria-hidden="true" class="expand"></span></summary><p>Circuit analysis using Ohm’s law and Kirchhoff’s laws. </p></details>
+<details id="course-ai"><summary><span>AI-driven software engineering</span><span aria-hidden="true" class="expand"></span></summary><p>Requirements, design, testing and code review in AI-assisted projects. <span class="term">Autumn 2026</span></p></details></div><p id="empty" hidden>No subjects found. Try a different word.</p>
+    </section>
+  </div>
+</main>
+<footer class="wrap" id="contact"><div class="foot-top"><div><h2>Contact</h2><a class="contact-link" href="https://github.com/Serdarishe">GitHub / Serdarishe</a></div><a href="#overview" class="to-top">Back to top</a></div><details class="privacy"><summary>Privacy</summary><p>Subject search runs in your browser, and your theme preference stays on your device. The site uses no analytics or data collection forms. GitHub is a separate website.</p></details></footer>
+<dialog class="preview-dialog" aria-labelledby="preview-title">
+  <div class="preview-bar"><h2 id="preview-title"></h2><form method="dialog"><button autofocus>Close</button></form></div>
+  <img src="folva-preview.webp" alt="" width="390" height="844" loading="lazy">
+</dialog>
+</body></html>

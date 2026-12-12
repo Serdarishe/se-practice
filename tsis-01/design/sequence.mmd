@@ -1,0 +1,9 @@
+sequenceDiagram
+    actor Visitor
+    participant Page as Portfolio
+    participant Text as Language dictionary
+    Visitor->>Page: Expand a course at #studies
+    Visitor->>Page: Choose kk, ru or en
+    Page->>Text: Read validated locale
+    Text-->>Page: Labels, metadata and course descriptions
+    Page-->>Visitor: Same section and disclosure, translated

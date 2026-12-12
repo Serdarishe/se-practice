@@ -1,0 +1,11 @@
+@startuml
+component "Semantic HTML" as Page
+component "Interaction controller" as UI
+component "Locale dictionaries" as Text
+component "Procedural landscape" as Art
+component "Responsive stylesheet" as CSS
+UI --> Page : updates text and search
+UI --> Text : reads entries
+Art --> Page : paints decorative canvas
+CSS --> Page : arranges content
+@enduml

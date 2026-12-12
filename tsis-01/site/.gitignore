@@ -1,0 +1,7 @@
+/app/config.php
+/app/lang/*.php
+/public/assets/
+/.env
+/node_modules/
+.DS_Store
+Thumbs.db

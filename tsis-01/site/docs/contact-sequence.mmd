@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor Visitor
+    participant Site as PHP portfolio
+    participant DB as MySQL
+    actor Owner
+    Visitor->>Site: GET localised contact page
+    Site-->>Visitor: Form and session-bound CSRF token
+    Visitor->>Site: POST message
+    Site->>Site: Check token, honeypot and input
+    Site->>DB: Consume rate slot and insert message
+    Site-->>Visitor: Redirect to localised success feedback
+    Owner->>Site: Sign in and open inbox
+    Site->>DB: Read newest messages after session check
+    Site-->>Owner: Escaped message contents

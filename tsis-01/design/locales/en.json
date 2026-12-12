@@ -1,0 +1,103 @@
+{
+  "portrait_alt": "Portrait of Serdar Dundar",
+  "portfolio": "Personal portfolio",
+  "overview": "Overview",
+  "studies": "Coursework",
+  "profile": "Profile",
+  "contact": "Contact",
+  "skip": "Skip to content",
+  "nav": "Main navigation",
+  "language": "Choose language",
+  "student": "I study Computer Technology and Software at KBTU in Almaty.",
+  "uni": "Kazakh-British Technical University",
+  "abbr": "KBTU",
+  "city": "Almaty",
+  "location": "University city",
+  "period": "Study period",
+  "view": "Explore coursework",
+  "about": "About me",
+  "courses": {
+    "java": {
+      "name": "Object-oriented programming in Java",
+      "description": "Classes, objects, inheritance, interfaces and collections in Java."
+    },
+    "django": {
+      "name": "Web development with Django and Django REST Framework",
+      "description": "Server-side websites and REST APIs using Python, Django and Django REST Framework."
+    },
+    "os": {
+      "name": "Operating systems",
+      "description": "How processes, threads, memory and file systems fit together in an operating system."
+    },
+    "architecture": {
+      "name": "Computer architecture",
+      "description": "How the processor, memory and cache work and affect performance."
+    },
+    "physics": {
+      "name": "Physics I",
+      "description": "Fundamental laws of physics, beginning with mechanics."
+    },
+    "equations": {
+      "name": "Differential equations",
+      "description": "Ordinary differential equations and methods for solving them."
+    },
+    "electrical": {
+      "name": "Fundamentals of electrical engineering I",
+      "description": "Circuit analysis using Ohm’s law and Kirchhoff’s laws."
+    },
+    "ai": {
+      "name": "AI-driven software engineering",
+      "description": "Requirements, design, testing and code review in AI-assisted projects."
+    }
+  },
+  "search": "Find a subject",
+  "clear": "Clear search",
+  "empty": "No subjects found. Try a different word.",
+  "subjects": "Subjects",
+  "experience": "Experience",
+  "teacher": "English teacher",
+  "school": "Private language centre",
+  "date": "June 2024 – August 2025",
+  "languages": "Languages I speak",
+  "spoken": [
+    "Turkish",
+    "Russian",
+    "Kazakh",
+    "English"
+  ],
+  "off": "Beyond coursework",
+  "music": "On my playlist",
+  "genres": "Kazakh pop, classic rock and indie.",
+  "hobbies": "Other interests",
+  "interests": "I keep aquarium fish and play board games and mobile games. I also like vehicles.",
+  "goal": "I want to grow as a software engineer working on mobile apps and practical AI tools.",
+  "plans_heading": "What I want to work on",
+  "privacy": "Subject search runs in your browser, and your theme preference stays on your device. The site uses no analytics or data collection forms. GitHub is a separate website.",
+  "top": "Back to top",
+  "edu": "Education",
+  "term": "Autumn 2026",
+  "meta": "Serdar Dundar’s coursework, teaching experience and interests as a Computer Technology and Software student at KBTU.",
+  "courses_heading": "My coursework",
+  "projects": "Projects",
+  "projects_heading": "Projects and hackathons",
+  "hackathons": "I’ve taken part in three hackathons.",
+  "technical_interests": "I’m also interested in web development, especially building server-side applications and APIs.",
+  "hero_title": "Computer Technology and Software student at KBTU",
+  "positioning": "At KBTU I study Java and build REST APIs with Django. Outside class I’ve worked on Folva, a mobile spending diary.",
+  "my_projects": "My projects",
+  "selected_projects": "Selected projects",
+  "folva_description": "Separate wallets organise transactions, and daily, weekly, and monthly views show spending.",
+  "folva_role": "My contribution: refined the daily spending indicator and how it responds to phone tilt.",
+  "projecthub_description": "Clients can search by discipline, and designers can show their portfolios.",
+  "privacy_label": "Privacy",
+  "folva_preview_alt": "Open a screenshot of Folva’s Today screen with demo data",
+  "projecthub_preview_alt": "Open a screenshot of the ProjectHUB onboarding screen",
+  "demo_caption": "Demo data",
+  "folva_subtitle": "A mobile diary for expenses, income, and tasks",
+  "projecthub_subtitle": "A mobile prototype for clients and building-design specialists",
+  "course_count": "8 subjects",
+  "close_preview": "Close",
+  "theme_dark": "Dark mode",
+  "theme_to_light": "Switch to light mode",
+  "theme_to_dark": "Switch to dark mode"
+}
