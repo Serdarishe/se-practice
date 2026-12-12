@@ -156,10 +156,12 @@ Portfolio — index.html (ru), kk.html, en.html
 
 ### 4.2 Diagrams
 
-| Diagram | Kind | File in design/ |
-| --- | --- | --- |
-| Behaviour | sequence | sequence.mmd |
-| Structure | component | components.puml |
+| Diagram | Kind | Editable source | Rendered diagram |
+| --- | --- | --- | --- |
+| Behaviour | Sequence, CP2 language switching | [sequence.mmd](design/sequence.mmd) | [View SVG](design/sequence.svg) |
+| Structure | Component, CP2 prototype | [components.puml](design/components.puml) | [View SVG](design/components.svg) |
+| Hosted contact form and inbox | Sequence | [contact-sequence.mmd](site/docs/contact-sequence.mmd) | [View SVG](site/docs/contact-sequence.svg) |
+| Hosted PHP architecture | Structure | [php-components.mmd](site/docs/php-components.mmd) | [View SVG](site/docs/php-components.svg) |
 
 ### 4.3 Architecture
 
